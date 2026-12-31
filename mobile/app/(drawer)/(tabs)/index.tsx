@@ -70,16 +70,16 @@ interface TaskRowCardProps {
 function TaskRowCard({ task, onToggle, onDelete, onOpenProject }: TaskRowCardProps) {
   const tagStyle = task.project ? DEFAULT_TAG_STYLE : null;
   return (
-    <Pressable
-      onPress={onToggle}
-      onLongPress={() => {
-        Alert.alert('Remove task', `Delete "${task.title}"?`, [
-          { text: 'Cancel', style: 'cancel' },
-          { text: 'Delete', style: 'destructive', onPress: onDelete },
-        ]);
-      }}
-      style={({ pressed }) => [styles.taskRow, pressed && styles.taskRowPressed]}>
-      <View style={styles.taskRowInner}>
+    <View style={styles.taskRow}>
+      <Pressable
+        onPress={onToggle}
+        onLongPress={() => {
+          Alert.alert('Remove task', `Delete "${task.title}"?`, [
+            { text: 'Cancel', style: 'cancel' },
+            { text: 'Delete', style: 'destructive', onPress: onDelete },
+          ]);
+        }}
+        style={styles.taskRowInner}>
         <View style={[styles.checkbox, task.done && styles.checkboxDone]}>
           {task.done && <Ionicons name="checkmark" size={14} color="#FFFFFF" />}
         </View>
@@ -96,8 +96,8 @@ function TaskRowCard({ task, onToggle, onDelete, onOpenProject }: TaskRowCardPro
             <Text style={[styles.tagText, { color: tagStyle.text }]}>{task.project}</Text>
           </Pressable>
         )}
-      </View>
-    </Pressable>
+      </Pressable>
+    </View>
   );
 }
 
@@ -195,7 +195,7 @@ export default function HomeDashboard() {
           contentContainerStyle={[
             styles.scrollContent,
             {
-              paddingTop: Math.max(insets.top, 12) + 8,
+              paddingTop: 14,
               paddingBottom: Math.max(insets.bottom, 16) + 92,
             },
           ]}>
@@ -208,25 +208,25 @@ export default function HomeDashboard() {
               </View>
 
               <View style={styles.headerActions}>
-                <Pressable
-                  onPress={() => router.push('/search')}
-                  style={({ pressed }) => [styles.iconCircleBtn, pressed && styles.btnPressed]}
-                  accessibilityRole="button"
-                  accessibilityLabel="Global search">
-                  <Ionicons name="search-outline" size={20} color="#1E293B" />
-                </Pressable>
+                <View style={styles.iconCircleBtn}>
+                  <Pressable
+                    onPress={() => router.push('/search')}
+                    style={styles.centerFill}
+                    accessibilityRole="button"
+                    accessibilityLabel="Global search">
+                    <Ionicons name="search-outline" size={20} color="#1E293B" />
+                  </Pressable>
+                </View>
 
-                <Pressable
-                  onPress={() => navigation.dispatch({ type: 'OPEN_DRAWER' })}
-                  style={({ pressed }) => [
-                    styles.iconCircleBtn,
-                    styles.profileCircleBtn,
-                    pressed && styles.btnPressed,
-                  ]}
-                  accessibilityRole="button"
-                  accessibilityLabel="Open profile menu">
-                  <Ionicons name="person-outline" size={20} color="#1E293B" />
-                </Pressable>
+                <View style={[styles.iconCircleBtn, styles.profileCircleBtn]}>
+                  <Pressable
+                    onPress={() => navigation.dispatch({ type: 'OPEN_DRAWER' })}
+                    style={styles.centerFill}
+                    accessibilityRole="button"
+                    accessibilityLabel="Open profile menu">
+                    <Ionicons name="person-outline" size={20} color="#1E293B" />
+                  </Pressable>
+                </View>
               </View>
             </View>
 
@@ -236,20 +236,24 @@ export default function HomeDashboard() {
                 <Text style={styles.weekLabel}>{weekInfo.label}</Text>
               </Pressable>
               <View style={styles.weekNavButtons}>
-                <Pressable
-                  onPress={() => setWeekOffset((w) => w - 1)}
-                  style={({ pressed }) => [styles.weekNavBtn, pressed && styles.btnPressed]}
-                  accessibilityRole="button"
-                  accessibilityLabel="Previous week">
-                  <Ionicons name="chevron-back" size={16} color="#475569" />
-                </Pressable>
-                <Pressable
-                  onPress={() => setWeekOffset((w) => w + 1)}
-                  style={({ pressed }) => [styles.weekNavBtn, pressed && styles.btnPressed]}
-                  accessibilityRole="button"
-                  accessibilityLabel="Next week">
-                  <Ionicons name="chevron-forward" size={16} color="#475569" />
-                </Pressable>
+                <View style={styles.weekNavBtn}>
+                  <Pressable
+                    onPress={() => setWeekOffset((w) => w - 1)}
+                    style={styles.centerFill}
+                    accessibilityRole="button"
+                    accessibilityLabel="Previous week">
+                    <Ionicons name="chevron-back" size={16} color="#475569" />
+                  </Pressable>
+                </View>
+                <View style={styles.weekNavBtn}>
+                  <Pressable
+                    onPress={() => setWeekOffset((w) => w + 1)}
+                    style={styles.centerFill}
+                    accessibilityRole="button"
+                    accessibilityLabel="Next week">
+                    <Ionicons name="chevron-forward" size={16} color="#475569" />
+                  </Pressable>
+                </View>
               </View>
             </View>
 
@@ -331,14 +335,13 @@ export default function HomeDashboard() {
                             placeholderTextColor="#94A3B8"
                             style={styles.addTaskInput}
                           />
+                        <View style={styles.addButton}>
                           <Pressable
                             onPress={handleAddTodayTask}
-                            style={({ pressed }) => [
-                              styles.addButton,
-                              pressed && styles.btnPressed,
-                            ]}>
+                            style={styles.centerFill}>
                             <Text style={styles.addButtonText}>Add</Text>
                           </Pressable>
+                        </View>
                         </View>
                       </>
                     )}
@@ -362,20 +365,19 @@ export default function HomeDashboard() {
 
                       <View style={styles.tomorrowRight}>
                         <Text style={styles.plannedText}>{dayTasks.length} planned</Text>
-                        <Pressable
-                          onPress={() => handleOpenInlineAdd('tue')}
-                          style={({ pressed }) => [
-                            styles.smallPlusBtn,
-                            pressed && styles.btnPressed,
-                          ]}
-                          accessibilityRole="button"
-                          accessibilityLabel="Add task for tomorrow">
-                          <Ionicons
-                            name={activeInputDay === 'tue' ? 'close' : 'add'}
-                            size={18}
-                            color="#0F172A"
-                          />
-                        </Pressable>
+                        <View style={styles.smallPlusBtn}>
+                          <Pressable
+                            onPress={() => handleOpenInlineAdd('tue')}
+                            style={styles.centerFill}
+                            accessibilityRole="button"
+                            accessibilityLabel="Add task for tomorrow">
+                            <Ionicons
+                              name={activeInputDay === 'tue' ? 'close' : 'add'}
+                              size={18}
+                              color="#0F172A"
+                            />
+                          </Pressable>
+                        </View>
                       </View>
                     </Pressable>
 
@@ -399,14 +401,13 @@ export default function HomeDashboard() {
                               style={styles.addTaskInput}
                               autoFocus
                             />
-                            <Pressable
-                              onPress={() => handleSubmitInlineAdd('tue')}
-                              style={({ pressed }) => [
-                                styles.addButton,
-                                pressed && styles.btnPressed,
-                              ]}>
-                              <Text style={styles.addButtonText}>Add</Text>
-                            </Pressable>
+                            <View style={styles.addButton}>
+                              <Pressable
+                                onPress={() => handleSubmitInlineAdd('tue')}
+                                style={styles.centerFill}>
+                                <Text style={styles.addButtonText}>Add</Text>
+                              </Pressable>
+                            </View>
                           </View>
                         )}
                       </>
@@ -485,14 +486,13 @@ export default function HomeDashboard() {
                             style={styles.addTaskInput}
                             autoFocus
                           />
-                          <Pressable
-                            onPress={() => handleSubmitInlineAdd(day.key)}
-                            style={({ pressed }) => [
-                              styles.addButton,
-                              pressed && styles.btnPressed,
-                            ]}>
-                            <Text style={styles.addButtonText}>Add</Text>
-                          </Pressable>
+                          <View style={styles.addButton}>
+                            <Pressable
+                              onPress={() => handleSubmitInlineAdd(day.key)}
+                              style={styles.centerFill}>
+                              <Text style={styles.addButtonText}>Add</Text>
+                            </Pressable>
+                          </View>
                         </View>
                       )}
                     </>
@@ -693,13 +693,16 @@ const styles = StyleSheet.create({
   tomorrowBadgeText: { fontSize: 12, fontWeight: '600', color: '#059669' },
   tomorrowRight: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   plannedText: { fontSize: 13, fontWeight: '600', color: '#064E3B' },
+  centerFill: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   smallPlusBtn: {
     width: 30,
     height: 30,
     borderRadius: 15,
     backgroundColor: '#FFFFFF',
-    alignItems: 'center',
-    justifyContent: 'center',
+    overflow: 'hidden',
   },
-  btnPressed: { opacity: 0.75 },
 });

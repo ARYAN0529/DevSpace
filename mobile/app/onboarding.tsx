@@ -67,7 +67,7 @@ export default function OnboardingScreen() {
 
   const flatListRef = useRef<FlatList<OnboardingSlide>>(null);
   const [activeIndex, setActiveIndex] = useState(0);
-  const [loadingProvider, setLoadingProvider] = useState<'google' | 'github' | null>(null);
+  const [loadingProvider, setLoadingProvider] = useState<'google' | null>(null);
 
   const cardHeight = Math.min(Math.max(height * 0.3, 195), 270);
   const activeSlide = SLIDES[activeIndex] ?? SLIDES[0];
@@ -78,7 +78,7 @@ export default function OnboardingScreen() {
   }, [completeOnboarding, router]);
 
   const handleOAuth = useCallback(
-    async (provider: 'google' | 'github') => {
+    async (provider: 'google') => {
       if (loadingProvider) return;
       setLoadingProvider(provider);
 
@@ -168,7 +168,7 @@ export default function OnboardingScreen() {
         style={[
           styles.container,
           {
-            paddingTop: Math.max(insets.top, 12) + 6,
+            paddingTop: 12,
             paddingBottom: Math.max(insets.bottom, 16) + 8,
           },
         ]}>
@@ -181,13 +181,15 @@ export default function OnboardingScreen() {
             <Text style={styles.brandName}>DevSpace</Text>
           </View>
 
-          <Pressable
-            onPress={handleSkip}
-            style={({ pressed }) => [styles.skipButton, pressed && styles.buttonPressed]}
-            accessibilityRole="button"
-            accessibilityLabel="Skip onboarding">
-            <Text style={styles.skipText}>Skip</Text>
-          </Pressable>
+          <View style={styles.skipButton}>
+            <Pressable
+              onPress={handleSkip}
+              style={styles.skipInner}
+              accessibilityRole="button"
+              accessibilityLabel="Skip onboarding">
+              <Text style={styles.skipText}>Skip</Text>
+            </Pressable>
+          </View>
         </View>
 
         {/* Middle Carousel + Copy */}
@@ -253,51 +255,31 @@ export default function OnboardingScreen() {
 
         {/* Bottom Auth Actions */}
         <View style={styles.footerSection}>
-          <Pressable
-            onPress={() => handleOAuth('google')}
-            disabled={loadingProvider !== null}
-            style={({ pressed }) => [
+          <View
+            style={[
               styles.primaryButton,
-              pressed && styles.primaryButtonPressed,
               loadingProvider !== null && styles.buttonDisabled,
-            ]}
-            accessibilityRole="button"
-            accessibilityLabel="Continue with Google">
-            {loadingProvider === 'google' ? (
-              <ActivityIndicator size="small" color="#0F172A" />
-            ) : (
-              <View style={styles.buttonContent}>
-                <View style={styles.googleIconWrap}>
-                  <Ionicons name="logo-google" size={15} color="#4285F4" />
+            ]}>
+            <Pressable
+              onPress={() => handleOAuth('google')}
+              disabled={loadingProvider !== null}
+              style={styles.buttonFill}
+              accessibilityRole="button"
+              accessibilityLabel="Continue with Google">
+              {loadingProvider === 'google' ? (
+                <ActivityIndicator size="small" color="#0F172A" />
+              ) : (
+                <View style={styles.buttonContent}>
+                  <View style={styles.googleIconWrap}>
+                    <Ionicons name="logo-google" size={15} color="#4285F4" />
+                  </View>
+                  <Text style={styles.primaryButtonText} numberOfLines={1}>
+                    Continue with Google
+                  </Text>
                 </View>
-                <Text style={styles.primaryButtonText} numberOfLines={1}>
-                  Continue with Google
-                </Text>
-              </View>
-            )}
-          </Pressable>
-
-          <Pressable
-            onPress={() => handleOAuth('github')}
-            disabled={loadingProvider !== null}
-            style={({ pressed }) => [
-              styles.secondaryButton,
-              pressed && styles.secondaryButtonPressed,
-              loadingProvider !== null && styles.buttonDisabled,
-            ]}
-            accessibilityRole="button"
-            accessibilityLabel="Continue with GitHub">
-            {loadingProvider === 'github' ? (
-              <ActivityIndicator size="small" color="#0F172A" />
-            ) : (
-              <View style={styles.buttonContent}>
-                <Ionicons name="logo-github" size={20} color="#0F172A" />
-                <Text style={styles.secondaryButtonText} numberOfLines={1}>
-                  Continue with GitHub
-                </Text>
-              </View>
-            )}
-          </Pressable>
+              )}
+            </Pressable>
+          </View>
 
           <Text style={styles.footerCaption}>
             Syncs projects, vault &amp; learning across devices
@@ -348,12 +330,17 @@ const styles = StyleSheet.create({
     color: '#18181B',
   },
   skipButton: {
-    paddingHorizontal: 15,
-    paddingVertical: 7,
     borderRadius: 999,
     backgroundColor: '#F1F2F4',
     borderWidth: 1,
     borderColor: '#E2E4E9',
+    overflow: 'hidden',
+  },
+  skipInner: {
+    paddingHorizontal: 15,
+    paddingVertical: 7,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   skipText: {
     fontSize: 14,
@@ -438,6 +425,13 @@ const styles = StyleSheet.create({
     paddingTop: 16,
     gap: 12,
   },
+  buttonFill: {
+    flex: 1,
+    width: '100%',
+    paddingHorizontal: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   buttonContent: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -447,24 +441,17 @@ const styles = StyleSheet.create({
   primaryButton: {
     width: '100%',
     height: 54,
-    paddingHorizontal: 20,
     borderRadius: 27,
     backgroundColor: '#B4E1FA',
     borderWidth: 1.5,
     borderColor: '#7CC8F2',
     borderBottomWidth: 3,
-    alignItems: 'center',
-    justifyContent: 'center',
+    overflow: 'hidden',
     shadowColor: '#0F172A',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.08,
     shadowRadius: 4,
     elevation: 2,
-  },
-  primaryButtonPressed: {
-    backgroundColor: '#A1D8F7',
-    borderBottomWidth: 1.5,
-    transform: [{ translateY: 1 }],
   },
   googleIconWrap: {
     width: 24,
@@ -479,37 +466,6 @@ const styles = StyleSheet.create({
     fontFamily: UI_FONT_SEMIBOLD,
     color: '#0F172A',
     letterSpacing: -0.2,
-  },
-  secondaryButton: {
-    width: '100%',
-    height: 54,
-    paddingHorizontal: 20,
-    borderRadius: 27,
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1.5,
-    borderColor: '#CBD5E1',
-    borderBottomWidth: 3,
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: '#0F172A',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.06,
-    shadowRadius: 4,
-    elevation: 2,
-  },
-  secondaryButtonPressed: {
-    backgroundColor: '#F8FAFC',
-    borderBottomWidth: 1.5,
-    transform: [{ translateY: 1 }],
-  },
-  secondaryButtonText: {
-    fontSize: 16,
-    fontFamily: UI_FONT_SEMIBOLD,
-    color: '#0F172A',
-    letterSpacing: -0.2,
-  },
-  buttonPressed: {
-    opacity: 0.85,
   },
   buttonDisabled: {
     opacity: 0.7,

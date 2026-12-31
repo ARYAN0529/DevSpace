@@ -1,6 +1,9 @@
 import { Ionicons } from '@expo/vector-icons';
+import * as ImagePicker from 'expo-image-picker';
 import React, { useState } from 'react';
 import {
+  Alert,
+  Image,
   KeyboardAvoidingView,
   Modal,
   Platform,
@@ -26,6 +29,7 @@ interface ProjectFormModalProps {
     status: ProjectStatus;
     tags: string[];
     theme: ProjectTheme;
+    iconImage?: string;
   }) => void;
 }
 
@@ -53,6 +57,7 @@ export function ProjectFormModal({
   const [status, setStatus] = useState<ProjectStatus>('Active');
   const [tagsText, setTagsText] = useState('');
   const [theme, setTheme] = useState<ProjectTheme>('sky');
+  const [iconImage, setIconImage] = useState('');
   const [error, setError] = useState<string | null>(null);
 
   const handleShow = () => {
@@ -63,12 +68,35 @@ export function ProjectFormModal({
       setStatus(initialProject.status);
       setTagsText(initialProject.tags.join(', '));
       setTheme(initialProject.theme);
+      setIconImage(initialProject.iconImage ?? '');
     } else {
       setName('');
       setDescription('');
       setStatus('Active');
       setTagsText('React Native, TypeScript');
       setTheme('sky');
+      setIconImage('');
+    }
+  };
+
+  const handlePickIcon = async () => {
+    try {
+      const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (!perm.granted) {
+        Alert.alert('Permission needed', 'Allow photo library access to upload a project icon.');
+        return;
+      }
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ['images'],
+        allowsEditing: true,
+        aspect: [1, 1],
+        quality: 0.8,
+      });
+      if (!result.canceled && result.assets[0]?.uri) {
+        setIconImage(result.assets[0].uri);
+      }
+    } catch {
+      Alert.alert('Unable to open gallery', 'Please try again.');
     }
   };
 
@@ -88,6 +116,7 @@ export function ProjectFormModal({
       status,
       tags,
       theme,
+      iconImage,
     });
     onClose();
   };
@@ -186,6 +215,34 @@ export function ProjectFormModal({
                   placeholderTextColor="#94A3B8"
                   style={styles.inputBox}
                 />
+              </View>
+
+              <View style={styles.fieldGroup}>
+                <Text style={styles.fieldLabel}>Project Icon (optional)</Text>
+                <View style={styles.iconPickerRow}>
+                  {iconImage ? (
+                    <Image
+                      source={{ uri: iconImage }}
+                      style={styles.iconPreview}
+                      resizeMode="cover"
+                    />
+                  ) : null}
+                  <View style={styles.pickIconBtn}>
+                    <Pressable onPress={() => void handlePickIcon()} style={styles.pickIconInner}>
+                      <Ionicons name="image-outline" size={16} color="#0C4A6E" />
+                      <Text style={styles.pickIconText}>
+                        {iconImage ? 'Change Icon' : 'Upload Icon'}
+                      </Text>
+                    </Pressable>
+                  </View>
+                  {iconImage ? (
+                    <View style={styles.removeIconBtn}>
+                      <Pressable onPress={() => setIconImage('')} style={styles.removeIconInner}>
+                        <Text style={styles.removeIconText}>Remove</Text>
+                      </Pressable>
+                    </View>
+                  ) : null}
+                </View>
               </View>
 
               <View style={styles.fieldGroup}>
@@ -309,6 +366,36 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(15,23,42,0.12)',
   },
   themeDotActive: { borderWidth: 2.5, borderColor: '#0F172A' },
+  iconPickerRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  iconPreview: {
+    width: 44,
+    height: 44,
+    borderRadius: 13,
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+  },
+  pickIconBtn: {
+    height: 38,
+    paddingHorizontal: 14,
+    borderRadius: 12,
+    backgroundColor: '#E0F2FE',
+    borderWidth: 1,
+    borderColor: '#BAE6FD',
+    justifyContent: 'center',
+  },
+  pickIconInner: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  pickIconText: { fontSize: 13, fontFamily: UI_FONT_SEMIBOLD, color: '#0C4A6E' },
+  removeIconBtn: {
+    height: 38,
+    paddingHorizontal: 12,
+    borderRadius: 12,
+    backgroundColor: '#FFF1F2',
+    borderWidth: 1,
+    borderColor: '#FECACA',
+    justifyContent: 'center',
+  },
+  removeIconInner: { flex: 1, justifyContent: 'center' },
+  removeIconText: { fontSize: 12.5, fontFamily: UI_FONT_SEMIBOLD, color: '#DC2626' },
   saveBtn: {
     width: '100%',
     marginTop: 8,

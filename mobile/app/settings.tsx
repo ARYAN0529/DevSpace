@@ -65,20 +65,22 @@ export default function SettingsScreen() {
         contentContainerStyle={[
           styles.scrollContent,
           {
-            paddingTop: Math.max(insets.top, 12) + 8,
+            paddingTop: 14,
             paddingBottom: Math.max(insets.bottom, 16) + 28,
           },
         ]}>
         <View style={styles.pageStack}>
           {/* Header */}
           <View style={styles.headerRow}>
-            <Pressable
-              onPress={handleBack}
-              style={({ pressed }) => [styles.circleBtn, pressed && styles.pressed]}
-              accessibilityRole="button"
-              accessibilityLabel="Go back">
-              <Ionicons name="arrow-back" size={18} color="#1E293B" />
-            </Pressable>
+            <View style={styles.circleBtn}>
+              <Pressable
+                onPress={handleBack}
+                style={styles.centerFill}
+                accessibilityRole="button"
+                accessibilityLabel="Go back">
+                <Ionicons name="arrow-back" size={18} color="#1E293B" />
+              </Pressable>
+            </View>
             <Text style={styles.title}>Settings</Text>
           </View>
 
@@ -207,7 +209,7 @@ export default function SettingsScreen() {
 
               <Pressable
                 onPress={() => Alert.alert('Figma Token Sync', 'Connected as @aryan-design')}
-                style={({ pressed }) => [styles.syncLinkRow, pressed && styles.pressed]}>
+                style={styles.syncLinkRow}>
                 <View style={styles.iconTitleRow}>
                   <View style={[styles.smallIconBox, { backgroundColor: '#E0F2FE' }]}>
                     <Ionicons name="sync-outline" size={16} color="#0369A1" />
@@ -223,14 +225,22 @@ export default function SettingsScreen() {
           </View>
 
           {/* Sign Out */}
-          <Pressable
-            onPress={handleSignOut}
-            style={({ pressed }) => [styles.signOutBtn, pressed && styles.pressed]}>
-            <View style={styles.signOutInner}>
-              <Ionicons name="log-out-outline" size={17} color="#DC2626" />
-              <Text style={styles.signOutText}>Sign out</Text>
-            </View>
-          </Pressable>
+          <View style={styles.signOutBtn}>
+            <Pressable
+              onPress={handleSignOut}
+              style={styles.centerFill}
+              accessibilityRole="button"
+              accessibilityLabel="Sign out">
+              <View style={styles.signOutInner}>
+                <View style={styles.signOutIconBox}>
+                  <Ionicons name="log-out-outline" size={17} color="#BE123C" />
+                </View>
+                <Text style={styles.signOutText} numberOfLines={1}>
+                  Sign out
+                </Text>
+              </View>
+            </Pressable>
+          </View>
         </View>
       </ScrollView>
     </View>
@@ -242,6 +252,12 @@ const styles = StyleSheet.create({
   scrollContent: { paddingHorizontal: 20, flexGrow: 1 },
   pageStack: { gap: 20 },
   headerRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  centerFill: {
+    flex: 1,
+    width: '100%',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   circleBtn: {
     width: 38,
     height: 38,
@@ -249,8 +265,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
     borderColor: '#E2E8F0',
-    alignItems: 'center',
-    justifyContent: 'center',
+    overflow: 'hidden',
   },
   title: { fontSize: 30, fontFamily: DISPLAY_FONT, color: '#111827' },
   profileCard: {
@@ -362,16 +377,34 @@ const styles = StyleSheet.create({
     minHeight: 44,
   },
   signOutBtn: {
-    height: 52,
-    borderRadius: 26,
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1,
-    borderColor: '#FECACA',
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignSelf: 'center',
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: '#FFF1F2',
+    borderWidth: 1.5,
+    borderColor: '#FECDD3',
+    borderBottomWidth: 3,
+    overflow: 'hidden',
     marginTop: 8,
   },
-  signOutInner: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  signOutText: { fontSize: 15, fontWeight: '600', color: '#DC2626' },
-  pressed: { opacity: 0.78 },
+  signOutInner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 24,
+    gap: 10,
+  },
+  signOutIconBox: {
+    width: 28,
+    height: 28,
+    borderRadius: 9,
+    backgroundColor: '#FFE4E6',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  signOutText: {
+    fontSize: 15,
+    fontFamily: UI_FONT_SEMIBOLD,
+    color: '#9F1239',
+  },
 });

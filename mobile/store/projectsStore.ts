@@ -57,6 +57,7 @@ export interface Project {
   updatedAt: string;
   theme: ProjectTheme;
   icon: string;
+  iconImage?: string;
   resources: ProjectResources;
   tasks: ProjectTask[];
   notes: ProjectNote[];
@@ -69,6 +70,7 @@ export interface CreateProjectInput {
   tags: string[];
   status: ProjectStatus;
   theme: ProjectTheme;
+  iconImage?: string;
 }
 
 // Web fallback for SecureStore since expo-secure-store is native-only
@@ -328,6 +330,7 @@ export const useProjectsStore = create<ProjectsState>((set, get) => ({
       updatedAt: timestamp,
       theme: input.theme,
       icon: THEME_ICONS[input.theme],
+      iconImage: input.iconImage?.trim() || undefined,
       resources: { githubUrl: '', figmaUrl: '', liveUrl: '', otherLinks: [] },
       tasks: [],
       notes: [],
@@ -350,6 +353,10 @@ export const useProjectsStore = create<ProjectsState>((set, get) => ({
         description:
           updates.description !== undefined ? updates.description.trim() : p.description,
         icon: THEME_ICONS[nextTheme],
+        iconImage:
+          updates.iconImage !== undefined
+            ? updates.iconImage.trim() || undefined
+            : p.iconImage,
         updatedAt: nowIso(),
       };
     });

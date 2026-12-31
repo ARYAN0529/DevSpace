@@ -5,6 +5,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
+  Image,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -26,7 +27,6 @@ import { configureSmoothLayout } from '@/constants/theme';
 import { Project, ProjectStatus, useProjectsStore } from '@/store/projectsStore';
 import {
   PROJECT_THEME_STYLES,
-  formatRelativeUpdated,
   formatShortDate,
 } from '@/utils/projectHelpers';
 
@@ -106,19 +106,28 @@ export default function ProjectsScreen() {
         <Pressable
           onPress={() => router.push(`/project/${project.id}` as Href)}
           onLongPress={() => handleDelete(project)}
-          style={({ pressed }) => [
-            styles.projectCardInner,
-            isGrid && styles.projectCardInnerGrid,
-            pressed && styles.cardPressed,
-          ]}>
+          style={styles.fillPressable}>
+          <View
+            style={[
+              styles.projectCardInner,
+              isGrid && styles.projectCardInnerGrid,
+            ]}>
           <View style={styles.cardTopRow}>
             <View style={styles.cardIdentity}>
               <View style={[styles.cardIconBox, isGrid && styles.cardIconBoxGrid]}>
-                <Ionicons
-                  name={(project.icon as keyof typeof Ionicons.glyphMap) || 'folder-outline'}
-                  size={isGrid ? 20 : 22}
-                  color={palette.iconColor}
-                />
+                {project.iconImage ? (
+                  <Image
+                    source={{ uri: project.iconImage }}
+                    style={styles.cardIconImg}
+                    resizeMode="cover"
+                  />
+                ) : (
+                  <Ionicons
+                    name={(project.icon as keyof typeof Ionicons.glyphMap) || 'folder-outline'}
+                    size={isGrid ? 20 : 22}
+                    color={palette.iconColor}
+                  />
+                )}
               </View>
               {!isGrid && (
                 <View style={styles.nameMetaCol}>
@@ -126,8 +135,7 @@ export default function ProjectsScreen() {
                     {project.name}
                   </Text>
                   <Text style={styles.updatedAt} numberOfLines={1}>
-                    Created {formatShortDate(project.createdAt)} •{' '}
-                    {formatRelativeUpdated(project.updatedAt)}
+                    Created {formatShortDate(project.createdAt)}
                   </Text>
                 </View>
               )}
@@ -181,6 +189,7 @@ export default function ProjectsScreen() {
               </View>
             </>
           )}
+          </View>
         </Pressable>
       </View>
     );
@@ -196,7 +205,7 @@ export default function ProjectsScreen() {
         contentContainerStyle={[
           styles.scrollContent,
           {
-            paddingTop: Math.max(insets.top, 12) + 8,
+            paddingTop: 14,
             paddingBottom: Math.max(insets.bottom, 16) + 92,
           },
         ]}>
@@ -204,28 +213,30 @@ export default function ProjectsScreen() {
         <View style={styles.headerRow}>
           <Text style={styles.title}>My Projects</Text>
           <View style={styles.headerActions}>
-            <Pressable
-              onPress={() => {
-                configureSmoothLayout();
-                setCompactGrid((v) => !v);
-              }}
-              style={({ pressed }) => [styles.gridBtn, pressed && styles.pressed]}
-              accessibilityRole="button"
-              accessibilityLabel="Toggle layout">
-              <Ionicons
-                name={compactGrid ? 'list-outline' : 'grid-outline'}
-                size={18}
-                color="#1E293B"
-              />
-            </Pressable>
-            <Pressable
-              onPress={() => setFormOpen(true)}
-              style={({ pressed }) => [styles.newProjectBtn, pressed && styles.pressed]}>
-              <View style={styles.newProjectInner}>
+            <View style={styles.gridBtn}>
+              <Pressable
+                onPress={() => {
+                  configureSmoothLayout();
+                  setCompactGrid((v) => !v);
+                }}
+                style={styles.centerPressable}
+                accessibilityRole="button"
+                accessibilityLabel="Toggle layout">
+                <Ionicons
+                  name={compactGrid ? 'list-outline' : 'grid-outline'}
+                  size={18}
+                  color="#1E293B"
+                />
+              </Pressable>
+            </View>
+            <View style={styles.newProjectBtn}>
+              <Pressable
+                onPress={() => setFormOpen(true)}
+                style={styles.newProjectInner}>
                 <Ionicons name="add" size={17} color="#0F172A" />
                 <Text style={styles.newProjectText}>New project</Text>
-              </View>
-            </Pressable>
+              </Pressable>
+            </View>
           </View>
         </View>
 
@@ -359,6 +370,10 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
     borderColor: '#E2E8F0',
+    overflow: 'hidden',
+  },
+  centerPressable: {
+    flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -369,10 +384,15 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     paddingHorizontal: 14,
     height: 38,
-    alignItems: 'center',
     justifyContent: 'center',
   },
-  newProjectInner: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  newProjectInner: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 4,
+  },
   newProjectText: { fontSize: 13, fontFamily: UI_FONT_SEMIBOLD, color: '#0F172A' },
   searchBar: {
     flexDirection: 'row',
@@ -451,10 +471,10 @@ const styles = StyleSheet.create({
     shadowRadius: 6,
     elevation: 1,
   },
+  fillPressable: { flex: 1 },
   projectBlockGrid: { marginBottom: 0, height: 170 },
   projectCardInner: { padding: 18 },
   projectCardInnerGrid: { flex: 1, padding: 15, justifyContent: 'space-between' },
-  cardPressed: { opacity: 0.9, transform: [{ scale: 0.99 }] },
   cardTopRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
@@ -471,6 +491,11 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
+    overflow: 'hidden',
+  },
+  cardIconImg: {
+    width: '100%',
+    height: '100%',
   },
   cardIconBoxGrid: { width: 40, height: 40, borderRadius: 13 },
   projectName: { fontSize: 20, fontFamily: DISPLAY_FONT, color: '#111827' },

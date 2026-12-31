@@ -118,7 +118,7 @@ export default function NewWorkspaceScreen() {
         contentContainerStyle={[
           styles.scrollContent,
           {
-            paddingTop: Math.max(insets.top, 12) + 8,
+            paddingTop: 14,
             paddingBottom: Math.max(insets.bottom, 16) + 32,
           },
         ]}>

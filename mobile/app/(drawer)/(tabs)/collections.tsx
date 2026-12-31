@@ -184,7 +184,7 @@ export default function CollectionsScreen() {
         contentContainerStyle={[
           styles.scrollContent,
           {
-            paddingTop: Math.max(insets.top, 12) + 8,
+            paddingTop: 14,
             paddingBottom: Math.max(insets.bottom, 16) + 92,
           },
         ]}>
@@ -199,24 +199,24 @@ export default function CollectionsScreen() {
             </View>
 
             <View style={styles.headerActions}>
-              <Pressable
-                onPress={() => {
-                  configureSmoothLayout();
-                  setSearchOpen((v) => !v);
-                }}
-                style={({ pressed }) => [styles.searchBtn, pressed && styles.pressed]}
-                accessibilityRole="button"
-                accessibilityLabel="Search collections">
-                <Ionicons name="search-outline" size={18} color="#1E293B" />
-              </Pressable>
-              <Pressable
-                onPress={openCreateModal}
-                style={({ pressed }) => [styles.newBtn, pressed && styles.pressed]}>
-                <View style={styles.newBtnInner}>
+              <View style={styles.searchBtn}>
+                <Pressable
+                  onPress={() => {
+                    configureSmoothLayout();
+                    setSearchOpen((v) => !v);
+                  }}
+                  style={styles.centerFill}
+                  accessibilityRole="button"
+                  accessibilityLabel="Search collections">
+                  <Ionicons name="search-outline" size={18} color="#1E293B" />
+                </Pressable>
+              </View>
+              <View style={styles.newBtn}>
+                <Pressable onPress={openCreateModal} style={styles.newBtnInner}>
                   <Ionicons name="add" size={17} color="#0F172A" />
                   <Text style={styles.newBtnText}>New</Text>
-                </View>
-              </Pressable>
+                </Pressable>
+              </View>
             </View>
           </View>
 
@@ -256,77 +256,77 @@ export default function CollectionsScreen() {
               {gridRows.map((row, rowIndex) => (
                 <View key={rowIndex} style={styles.gridRow}>
                   {row.map((entry) => {
-                  if ('isAdd' in entry) {
-                    return (
-                      <View key={entry.id} style={styles.gridCell}>
-                        <View style={styles.addCard}>
-                          <Pressable
-                            onPress={openCreateModal}
-                            style={styles.addCardPressable}>
-                            <View style={styles.addCircle}>
-                              <Ionicons name="add" size={22} color="#1E293B" />
-                            </View>
-                            <Text style={styles.addCardText}>Add collection</Text>
-                          </Pressable>
-                        </View>
-                      </View>
-                    );
-                  }
-
-                  const palette =
-                    COLLECTION_THEME_STYLES[entry.theme] ?? COLLECTION_THEME_STYLES.sky;
-
-                  return (
-                    <View
-                      key={entry.id}
-                      style={[
-                        styles.gridCell,
-                        styles.cardShell,
-                        { backgroundColor: palette.bg, borderColor: palette.border },
-                      ]}>
-                      {Boolean(entry.backgroundImage) && (
-                        <>
-                          <Image
-                            source={{ uri: entry.backgroundImage }}
-                            style={styles.cardBgImage}
-                            resizeMode="cover"
-                          />
-                          <View style={styles.cardScrim} />
-                        </>
-                      )}
-                      <Pressable
-                        onPress={() => router.push(`/collection/${entry.id}` as Href)}
-                        onLongPress={() => openEditModal(entry)}
-                        style={styles.fillPressable}>
-                        <View style={styles.cardInner}>
-                          <View style={styles.cardTopRow}>
-                            <View />
+                    if ('isAdd' in entry) {
+                      return (
+                        <View key={entry.id} style={styles.gridCell}>
+                          <View style={styles.addCard}>
                             <Pressable
-                              onPress={(e) => {
-                                e.stopPropagation();
-                                openEditModal(entry);
-                              }}
-                              hitSlop={8}
-                              style={styles.smallActionBtn}
-                              accessibilityLabel={`Edit ${entry.title}`}>
-                              <Ionicons name="ellipsis-horizontal" size={16} color="#475569" />
+                              onPress={openCreateModal}
+                              style={styles.addCardPressable}>
+                              <View style={styles.addCircle}>
+                                <Ionicons name="add" size={22} color="#1E293B" />
+                              </View>
+                              <Text style={styles.addCardText}>Add collection</Text>
                             </Pressable>
                           </View>
-
-                          <View style={styles.cardBottom}>
-                            <Text
-                              style={[
-                                styles.cardTitle,
-                                Boolean(entry.backgroundImage) && styles.cardTitleOnImage,
-                              ]}
-                              numberOfLines={2}>
-                              {entry.title}
-                            </Text>
-                          </View>
                         </View>
-                      </Pressable>
-                    </View>
-                  );
+                      );
+                    }
+
+                    const palette =
+                      COLLECTION_THEME_STYLES[entry.theme] ?? COLLECTION_THEME_STYLES.sky;
+
+                    return (
+                      <View
+                        key={entry.id}
+                        style={[
+                          styles.gridCell,
+                          styles.cardShell,
+                          { backgroundColor: palette.bg, borderColor: palette.border },
+                        ]}>
+                        {Boolean(entry.backgroundImage) && (
+                          <>
+                            <Image
+                              source={{ uri: entry.backgroundImage }}
+                              style={styles.cardBgImage}
+                              resizeMode="cover"
+                            />
+                            <View style={styles.cardScrim} />
+                          </>
+                        )}
+                        <Pressable
+                          onPress={() => router.push(`/collection/${entry.id}` as Href)}
+                          onLongPress={() => openEditModal(entry)}
+                          style={styles.fillPressable}>
+                          <View style={styles.cardInner}>
+                            <View style={styles.cardTopRow}>
+                              <View />
+                              <Pressable
+                                onPress={(e) => {
+                                  e.stopPropagation();
+                                  openEditModal(entry);
+                                }}
+                                hitSlop={8}
+                                style={styles.smallActionBtn}
+                                accessibilityLabel={`Edit ${entry.title}`}>
+                                <Ionicons name="ellipsis-horizontal" size={16} color="#475569" />
+                              </Pressable>
+                            </View>
+
+                            <View style={styles.cardBottom}>
+                              <Text
+                                style={[
+                                  styles.cardTitle,
+                                  Boolean(entry.backgroundImage) && styles.cardTitleOnImage,
+                                ]}
+                                numberOfLines={2}>
+                                {entry.title}
+                              </Text>
+                            </View>
+                          </View>
+                        </Pressable>
+                      </View>
+                    );
                   })}
                   {row.length === 1 && <View style={styles.gridCell} />}
                 </View>
@@ -335,25 +335,6 @@ export default function CollectionsScreen() {
           )}
         </View>
       </ScrollView>
-
-      {/* Floating Manage Icon Button (Bottom Right above Navbar) */}
-      <View
-        style={[
-          styles.floatingManageWrap,
-          { bottom: Math.max(insets.bottom, 12) + 82 },
-        ]}>
-        <Pressable
-          onPress={() => {
-            setConfirmDeleteBoard(null);
-            setDeleteConfirmText('');
-            setManageOpen(true);
-          }}
-          style={styles.floatingManageBtn}
-          accessibilityRole="button"
-          accessibilityLabel="Manage collections">
-          <Ionicons name="settings-outline" size={20} color="#0C4A6E" />
-        </Pressable>
-      </View>
 
       {/* Create / Edit Collection Modal */}
       <Modal
@@ -637,6 +618,12 @@ const styles = StyleSheet.create({
   title: { fontSize: 29, fontFamily: DISPLAY_FONT, color: '#111827' },
   subtitle: { marginTop: 2, fontSize: 13, fontFamily: UI_FONT, color: '#64748B' },
   headerActions: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  centerFill: {
+    flex: 1,
+    width: '100%',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   searchBtn: {
     width: 38,
     height: 38,
@@ -644,20 +631,24 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
     borderColor: '#E2E8F0',
-    alignItems: 'center',
-    justifyContent: 'center',
+    overflow: 'hidden',
   },
   newBtn: {
     backgroundColor: '#BAE6FD',
     borderWidth: 1,
     borderColor: '#93D5FA',
     borderRadius: 999,
-    paddingHorizontal: 14,
     height: 38,
+    overflow: 'hidden',
+  },
+  newBtnInner: {
+    flex: 1,
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    paddingHorizontal: 14,
+    gap: 4,
   },
-  newBtnInner: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   newBtnText: { fontSize: 13, fontFamily: UI_FONT_SEMIBOLD, color: '#0F172A' },
   searchBar: {
     flexDirection: 'row',
@@ -895,28 +886,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   deleteBtnText: { fontSize: 14, fontFamily: UI_FONT_SEMIBOLD, color: '#DC2626' },
-  floatingManageWrap: {
-    position: 'absolute',
-    right: 20,
-    zIndex: 50,
-    width: 46,
-    height: 46,
-    borderRadius: 23,
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1,
-    borderColor: '#CBD5E1',
-    shadowColor: '#0F172A',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.1,
-    shadowRadius: 10,
-    elevation: 8,
-    overflow: 'hidden',
-  },
-  floatingManageBtn: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   manageListScroll: { maxHeight: 340 },
   manageListContent: { gap: 10, paddingBottom: 8 },
   emptyManageText: {

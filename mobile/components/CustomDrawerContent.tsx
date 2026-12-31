@@ -66,7 +66,7 @@ export function CustomDrawerContent({ navigation }: CustomDrawerContentProps) {
         style={[
           styles.container,
           {
-            paddingTop: Math.max(insets.top, 16) + 8,
+            paddingTop: 16,
             paddingBottom: Math.max(insets.bottom, 16) + 8,
           },
         ]}>

@@ -11,7 +11,9 @@ import {
   SourceCodePro_500Medium,
 } from '@expo-google-fonts/source-code-pro';
 import { useEffect } from 'react';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { View } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
+import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import '../translation';
 
@@ -29,6 +31,25 @@ if (vexoApiKey) {
 export const unstable_settings = {
   initialRouteName: 'onboarding',
 };
+
+function RootNavigator() {
+  const insets = useSafeAreaInsets();
+
+  return (
+    <View style={{ flex: 1, backgroundColor: '#FAF9F6', paddingTop: insets.top }}>
+      <StatusBar style="dark" />
+      <Stack>
+        <Stack.Screen name="onboarding" options={{ headerShown: false, animation: 'fade' }} />
+        <Stack.Screen name="(drawer)" options={{ headerShown: false }} />
+        <Stack.Screen name="project/[id]" options={{ headerShown: false }} />
+        <Stack.Screen name="collection/[id]" options={{ headerShown: false }} />
+        <Stack.Screen name="search" options={{ headerShown: false }} />
+        <Stack.Screen name="settings" options={{ headerShown: false }} />
+        <Stack.Screen name="modal" options={{ title: 'Modal', presentation: 'modal' }} />
+      </Stack>
+    </View>
+  );
+}
 
 export default function RootLayout() {
   const router = useRouter();
@@ -67,15 +88,7 @@ export default function RootLayout() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
-        <Stack>
-          <Stack.Screen name="onboarding" options={{ headerShown: false, animation: 'fade' }} />
-          <Stack.Screen name="(drawer)" options={{ headerShown: false }} />
-          <Stack.Screen name="project/[id]" options={{ headerShown: false }} />
-          <Stack.Screen name="collection/[id]" options={{ headerShown: false }} />
-          <Stack.Screen name="search" options={{ headerShown: false }} />
-          <Stack.Screen name="settings" options={{ headerShown: false }} />
-          <Stack.Screen name="modal" options={{ title: 'Modal', presentation: 'modal' }} />
-        </Stack>
+        <RootNavigator />
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );
