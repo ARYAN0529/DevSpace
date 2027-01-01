@@ -1,7 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
+import * as Clipboard from 'expo-clipboard';
 import { Href, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Pressable,
   ScrollView,
@@ -12,65 +13,41 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { CircleIconButton } from '@/components/CircleIconButton';
 import { DotGridBackground } from '@/components/DotGridBackground';
-import { DISPLAY_FONT } from '@/constants/fonts';
+import { DISPLAY_FONT, UI_FONT, UI_FONT_SEMIBOLD } from '@/constants/fonts';
+import { COLLECTION_THEME_STYLES, useCollectionsStore } from '@/store/collectionsStore';
+import { useProjectsStore } from '@/store/projectsStore';
+import { useVaultStore } from '@/store/vaultStore';
 
-const RECENT_SEARCHES = ['figma tokens', 'pastel palette', 'auto layout'];
+const QUICK_FILTERS = ['react', 'pastel', 'figma', 'auto layout'];
 
-const SEARCH_PROJECTS = [
-  {
-    id: 'kora-pay',
-    name: 'Kora Pay',
-    meta: 'Figma • Design System',
-    bg: '#FFE4E8',
-    color: '#9F1239',
-    icon: 'wallet-outline' as const,
-  },
-  {
-    id: 'looma-ui',
-    name: 'Looma UI',
-    meta: 'Design System • Tokens',
-    bg: '#E0F2FE',
-    color: '#0369A1',
-    icon: 'color-palette-outline' as const,
-  },
-];
-
-const SEARCH_REFERENCES = [
-  {
-    id: 'ui-ux-patterns',
-    title: 'UI/UX Patterns — Micro-interactions',
-    meta: 'UI/UX Patterns • mobbin.com',
-    bg: '#D1FAE5',
-    color: '#065F46',
-    icon: 'grid-outline' as const,
-  },
-];
-
-const SEARCH_TOKENS = [
-  {
-    id: 'tokens-css',
-    title: 'tokens.css',
-    meta: 'CSS Variables • Kora Pay',
-    bg: '#E0F2FE',
-    color: '#0369A1',
-    icon: 'code-slash-outline' as const,
-  },
-  {
-    id: 'figma-auto-layout',
-    title: 'Figma Auto Layout (Shift + A)',
-    meta: 'Shortcut • Design Vault',
-    bg: '#FEF3C7',
-    color: '#B45309',
-    icon: 'flash-outline' as const,
-  },
-];
+const PROJECT_THEME_BADGE: Record<string, { bg: string; color: string }> = {
+  pink: { bg: '#FFE4E8', color: '#9F1239' },
+  sky: { bg: '#E0F2FE', color: '#0369A1' },
+  lavender: { bg: '#EDE9FE', color: '#5B21B6' },
+  mint: { bg: '#D1FAE5', color: '#065F46' },
+  yellow: { bg: '#FEF3C7', color: '#92400E' },
+  peach: { bg: '#FFEDD5', color: '#9A3412' },
+  indigo: { bg: '#E0E7FF', color: '#3730A3' },
+  sage: { bg: '#ECFCCB', color: '#3F6212' },
+};
 
 export default function GlobalSearchScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const [query, setQuery] = useState('figma');
+  const [query, setQuery] = useState('');
   const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  const { projects: allProjects, hydrate: hydrateProjects } = useProjectsStore();
+  const { collections: allCollections, hydrate: hydrateCollections } = useCollectionsStore();
+  const { tokens, shortcuts, hydrate: hydrateVault } = useVaultStore();
+
+  useEffect(() => {
+    void hydrateProjects();
+    void hydrateCollections();
+    void hydrateVault();
+  }, [hydrateCollections, hydrateProjects, hydrateVault]);
 
   const handleBack = () => {
     if (router.canGoBack()) {
@@ -84,38 +61,128 @@ export default function GlobalSearchScreen() {
 
   const projects = useMemo(
     () =>
-      SEARCH_PROJECTS.filter(
-        (p) => !q || p.name.toLowerCase().includes(q) || p.meta.toLowerCase().includes(q)
-      ),
-    [q]
-  );
-
-  const references = useMemo(
-    () =>
-      SEARCH_REFERENCES.filter(
-        (r) => !q || r.title.toLowerCase().includes(q) || r.meta.toLowerCase().includes(q)
-      ),
-    [q]
-  );
-
-  const tokens = useMemo(
-    () =>
-      SEARCH_TOKENS.filter(
-        (t) =>
+      allProjects.filter(
+        (p) =>
           !q ||
-          t.title.toLowerCase().includes(q) ||
-          t.meta.toLowerCase().includes(q) ||
-          q === 'figma'
+          p.name.toLowerCase().includes(q) ||
+          p.description.toLowerCase().includes(q) ||
+          p.tags.some((t) => t.toLowerCase().includes(q))
       ),
-    [q]
+    [allProjects, q]
   );
 
-  const handleCopy = (id: string) => {
+  const references = useMemo(() => {
+    const items: {
+      id: string;
+      boardId: string;
+      title: string;
+      meta: string;
+      bg: string;
+      color: string;
+    }[] = [];
+
+    for (const board of allCollections) {
+      const style = COLLECTION_THEME_STYLES[board.theme] ?? COLLECTION_THEME_STYLES.sky;
+      if (
+        !q ||
+        board.title.toLowerCase().includes(q) ||
+        board.description.toLowerCase().includes(q)
+      ) {
+        items.push({
+          id: `board-${board.id}`,
+          boardId: board.id,
+          title: board.title,
+          meta: board.description || 'Collection',
+          bg: style.bg,
+          color: style.iconColor,
+        });
+      }
+
+      for (const res of board.resources) {
+        if (
+          !q ||
+          res.title.toLowerCase().includes(q) ||
+          res.url.toLowerCase().includes(q) ||
+          res.description.toLowerCase().includes(q)
+        ) {
+          items.push({
+            id: `res-${board.id}-${res.id}`,
+            boardId: board.id,
+            title: res.title,
+            meta: `${board.title} • ${res.url}`,
+            bg: style.bg,
+            color: style.iconColor,
+          });
+        }
+      }
+    }
+
+    return items.slice(0, q ? 20 : 6);
+  }, [allCollections, q]);
+
+  const vaultItems = useMemo(() => {
+    const items: {
+      id: string;
+      title: string;
+      meta: string;
+      copyValue: string;
+      bg: string;
+      color: string;
+      icon: 'code-slash-outline' | 'flash-outline';
+    }[] = [];
+
+    for (const tok of tokens) {
+      if (
+        !q ||
+        tok.title.toLowerCase().includes(q) ||
+        tok.badge.toLowerCase().includes(q) ||
+        tok.project.toLowerCase().includes(q) ||
+        tok.content.toLowerCase().includes(q)
+      ) {
+        items.push({
+          id: tok.id,
+          title: tok.title,
+          meta: `${tok.badge} • ${tok.project}`,
+          copyValue: tok.content,
+          bg: '#E0F2FE',
+          color: '#0369A1',
+          icon: 'code-slash-outline',
+        });
+      }
+    }
+
+    for (const sc of shortcuts) {
+      if (
+        !q ||
+        sc.title.toLowerCase().includes(q) ||
+        sc.keys.toLowerCase().includes(q) ||
+        sc.app.toLowerCase().includes(q)
+      ) {
+        items.push({
+          id: sc.id,
+          title: `${sc.title} (${sc.keys})`,
+          meta: `Shortcut • ${sc.app}`,
+          copyValue: sc.keys,
+          bg: '#FEF3C7',
+          color: '#B45309',
+          icon: 'flash-outline',
+        });
+      }
+    }
+
+    return items.slice(0, q ? 20 : 6);
+  }, [q, shortcuts, tokens]);
+
+  const handleCopy = async (id: string, value: string) => {
+    await Clipboard.setStringAsync(value);
     setCopiedId(id);
     setTimeout(() => {
       setCopiedId((curr) => (curr === id ? null : curr));
     }, 1400);
   };
+
+  const hasResults =
+    projects.length > 0 || references.length > 0 || vaultItems.length > 0;
 
   return (
     <View style={styles.root}>
@@ -135,13 +202,11 @@ export default function GlobalSearchScreen() {
         <View style={styles.pageStack}>
           {/* Search Header */}
           <View style={styles.headerRow}>
-            <Pressable
+            <CircleIconButton
+              icon="arrow-back"
               onPress={handleBack}
-              style={({ pressed }) => [styles.circleBtn, pressed && styles.pressed]}
-              accessibilityRole="button"
-              accessibilityLabel="Go back">
-              <Ionicons name="arrow-back" size={18} color="#1E293B" />
-            </Pressable>
+              accessibilityLabel="Go back"
+            />
 
             <View style={styles.searchPill}>
               <Ionicons name="search-outline" size={17} color="#64748B" />
@@ -161,110 +226,136 @@ export default function GlobalSearchScreen() {
             </View>
           </View>
 
-          {/* Recent Searches */}
+          {/* Quick Filters */}
           <View style={styles.section}>
-            <Text style={styles.sectionMutedLabel}>Recent searches</Text>
+            <Text style={styles.sectionMutedLabel}>Quick filters</Text>
             <View style={styles.chipsRow}>
-              {RECENT_SEARCHES.map((term) => (
-                <Pressable
-                  key={term}
-                  onPress={() => setQuery(term)}
-                  style={({ pressed }) => [styles.recentChip, pressed && styles.pressed]}>
-                  <Text style={styles.recentChipText}>{term}</Text>
-                </Pressable>
+              {QUICK_FILTERS.map((term) => (
+                <View key={term} style={styles.recentChip}>
+                  <Pressable onPress={() => setQuery(term)} style={styles.recentChipInner}>
+                    <Text style={styles.recentChipText}>{term}</Text>
+                  </Pressable>
+                </View>
               ))}
             </View>
           </View>
 
-          {/* Projects Results */}
-          {projects.length > 0 && (
-            <View style={styles.section}>
-              <Text style={styles.groupTitle}>Projects ({projects.length})</Text>
-              <View style={styles.cardsStack}>
-                {projects.map((p) => (
-                  <Pressable
-                    key={p.id}
-                    onPress={() => router.push(`/project/${p.id}` as Href)}
-                    style={({ pressed }) => [styles.resultCard, pressed && styles.pressed]}>
-                    <View style={styles.resultInner}>
-                      <View style={[styles.iconBox, { backgroundColor: p.bg }]}>
-                        <Ionicons name={p.icon} size={18} color={p.color} />
-                      </View>
-                      <View style={styles.resultMeta}>
-                        <Text style={styles.resultTitle}>{p.name}</Text>
-                        <Text style={styles.resultSub}>{p.meta}</Text>
-                      </View>
-                      <Ionicons name="chevron-forward" size={17} color="#64748B" />
-                    </View>
-                  </Pressable>
-                ))}
-              </View>
-            </View>
-          )}
-
-          {/* References & Collections Results */}
-          {references.length > 0 && (
-            <View style={styles.section}>
-              <Text style={styles.groupTitle}>
-                References &amp; Collections ({references.length})
+          {!hasResults ? (
+            <View style={styles.emptyCard}>
+              <Ionicons name="search-outline" size={24} color="#94A3B8" />
+              <Text style={styles.emptyTitle}>No matches found</Text>
+              <Text style={styles.emptySub}>
+                Try searching by project name, collection, tag, or shortcut.
               </Text>
-              <View style={styles.cardsStack}>
-                {references.map((r) => (
-                  <Pressable
-                    key={r.id}
-                    onPress={() => router.push(`/collection/${r.id}` as Href)}
-                    style={({ pressed }) => [styles.resultCard, pressed && styles.pressed]}>
-                    <View style={styles.resultInner}>
-                      <View style={[styles.iconBox, { backgroundColor: r.bg }]}>
-                        <Ionicons name={r.icon} size={18} color={r.color} />
-                      </View>
-                      <View style={styles.resultMeta}>
-                        <Text style={styles.resultTitle} numberOfLines={1}>
-                          {r.title}
-                        </Text>
-                        <Text style={styles.resultSub}>{r.meta}</Text>
-                      </View>
-                      <Ionicons name="open-outline" size={17} color="#475569" />
-                    </View>
-                  </Pressable>
-                ))}
-              </View>
             </View>
-          )}
+          ) : (
+            <>
+              {/* Projects Results */}
+              {projects.length > 0 && (
+                <View style={styles.section}>
+                  <Text style={styles.groupTitle}>Projects ({projects.length})</Text>
+                  <View style={styles.cardsStack}>
+                    {projects.map((p) => {
+                      const badge = PROJECT_THEME_BADGE[p.theme] ?? PROJECT_THEME_BADGE.sky;
+                      return (
+                        <View key={p.id} style={styles.resultCard}>
+                          <Pressable
+                            onPress={() => router.push(`/project/${p.id}` as Href)}
+                            style={styles.resultInner}>
+                            <View style={[styles.iconBox, { backgroundColor: badge.bg }]}>
+                              <Ionicons
+                                name="folder-outline"
+                                size={18}
+                                color={badge.color}
+                              />
+                            </View>
+                            <View style={styles.resultMeta}>
+                              <Text style={styles.resultTitle} numberOfLines={1}>
+                                {p.name}
+                              </Text>
+                              <Text style={styles.resultSub} numberOfLines={1}>
+                                {p.status}
+                                {p.tags.length > 0 ? ` • ${p.tags.slice(0, 3).join(', ')}` : ''}
+                              </Text>
+                            </View>
+                            <Ionicons name="chevron-forward" size={17} color="#64748B" />
+                          </Pressable>
+                        </View>
+                      );
+                    })}
+                  </View>
+                </View>
+              )}
 
-          {/* Tokens & Shortcuts Results */}
-          {tokens.length > 0 && (
-            <View style={styles.section}>
-              <Text style={styles.groupTitle}>Tokens &amp; Shortcuts ({tokens.length})</Text>
-              <View style={styles.cardsStack}>
-                {tokens.map((t) => {
-                  const isCopied = copiedId === t.id;
-                  return (
-                    <Pressable
-                      key={t.id}
-                      onPress={() => handleCopy(t.id)}
-                      style={({ pressed }) => [styles.resultCard, pressed && styles.pressed]}>
-                      <View style={styles.resultInner}>
-                        <View style={[styles.iconBox, { backgroundColor: t.bg }]}>
-                          <Ionicons name={t.icon} size={18} color={t.color} />
-                        </View>
-                        <View style={styles.resultMeta}>
-                          <Text style={styles.resultTitle} numberOfLines={1}>
-                            {t.title}
-                          </Text>
-                          <Text style={styles.resultSub}>{t.meta}</Text>
-                        </View>
-                        <Ionicons
-                          name={isCopied ? 'checkmark' : 'copy-outline'}
-                          size={17}
-                          color={isCopied ? '#059669' : '#475569'}
-                        />
+              {/* Collections & Saved Items Results */}
+              {references.length > 0 && (
+                <View style={styles.section}>
+                  <Text style={styles.groupTitle}>
+                    Collections &amp; Saved ({references.length})
+                  </Text>
+                  <View style={styles.cardsStack}>
+                    {references.map((r) => (
+                      <View key={r.id} style={styles.resultCard}>
+                        <Pressable
+                          onPress={() => router.push(`/collection/${r.boardId}` as Href)}
+                          style={styles.resultInner}>
+                          <View style={[styles.iconBox, { backgroundColor: r.bg }]}>
+                            <Ionicons name="bookmarks-outline" size={18} color={r.color} />
+                          </View>
+                          <View style={styles.resultMeta}>
+                            <Text style={styles.resultTitle} numberOfLines={1}>
+                              {r.title}
+                            </Text>
+                            <Text style={styles.resultSub} numberOfLines={1}>
+                              {r.meta}
+                            </Text>
+                          </View>
+                          <Ionicons name="chevron-forward" size={17} color="#64748B" />
+                        </Pressable>
                       </View>
-                    </Pressable>
-                  );
-                })}
-              </View>
-            </View>
+                    ))}
+                  </View>
+                </View>
+              )}
+
+              {/* Vault Tokens & Shortcuts Results */}
+              {vaultItems.length > 0 && (
+                <View style={styles.section}>
+                  <Text style={styles.groupTitle}>
+                    Tokens &amp; Shortcuts ({vaultItems.length})
+                  </Text>
+                  <View style={styles.cardsStack}>
+                    {vaultItems.map((t) => {
+                      const isCopied = copiedId === t.id;
+                      return (
+                        <View key={t.id} style={styles.resultCard}>
+                          <Pressable
+                            onPress={() => void handleCopy(t.id, t.copyValue)}
+                            style={styles.resultInner}>
+                            <View style={[styles.iconBox, { backgroundColor: t.bg }]}>
+                              <Ionicons name={t.icon} size={18} color={t.color} />
+                            </View>
+                            <View style={styles.resultMeta}>
+                              <Text style={styles.resultTitle} numberOfLines={1}>
+                                {t.title}
+                              </Text>
+                              <Text style={styles.resultSub} numberOfLines={1}>
+                                {t.meta}
+                              </Text>
+                            </View>
+                            <Ionicons
+                              name={isCopied ? 'checkmark' : 'copy-outline'}
+                              size={17}
+                              color={isCopied ? '#059669' : '#475569'}
+                            />
+                          </Pressable>
+                        </View>
+                      );
+                    })}
+                  </View>
+                </View>
+              )}
+            </>
           )}
         </View>
       </ScrollView>
@@ -277,16 +368,6 @@ const styles = StyleSheet.create({
   scrollContent: { paddingHorizontal: 20 },
   pageStack: { gap: 18 },
   headerRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  circleBtn: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   searchPill: {
     flex: 1,
     height: 42,
@@ -299,30 +380,38 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
   },
-  searchInput: { flex: 1, fontSize: 14, color: '#0F172A' },
+  searchInput: { flex: 1, fontSize: 14, fontFamily: UI_FONT, color: '#0F172A' },
   section: { gap: 10 },
-  sectionMutedLabel: { fontSize: 12.5, color: '#64748B', fontWeight: '500' },
+  sectionMutedLabel: { fontSize: 12.5, fontFamily: UI_FONT_SEMIBOLD, color: '#64748B' },
   chipsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   recentChip: {
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
     borderColor: '#E2E8F0',
     borderRadius: 999,
+    overflow: 'hidden',
+  },
+  recentChipInner: {
     paddingHorizontal: 12,
     paddingVertical: 6,
   },
-  recentChipText: { fontSize: 12.5, color: '#334155', fontWeight: '500' },
-  groupTitle: { fontSize: 17, fontFamily: DISPLAY_FONT, color: '#111827' },
+  recentChipText: { fontSize: 12.5, fontFamily: UI_FONT, color: '#334155' },
+  groupTitle: { fontSize: 18, fontFamily: DISPLAY_FONT, color: '#111827' },
   cardsStack: { gap: 10 },
   resultCard: {
     backgroundColor: '#FFFFFF',
     borderRadius: 18,
     borderWidth: 1,
     borderColor: '#E2E8F0',
+    overflow: 'hidden',
+  },
+  resultInner: {
+    flexDirection: 'row',
+    alignItems: 'center',
     paddingHorizontal: 14,
     paddingVertical: 12,
+    gap: 12,
   },
-  resultInner: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   iconBox: {
     width: 38,
     height: 38,
@@ -331,7 +420,17 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   resultMeta: { flex: 1 },
-  resultTitle: { fontSize: 14.5, fontWeight: '600', color: '#111827' },
-  resultSub: { fontSize: 12, color: '#64748B', marginTop: 1 },
-  pressed: { opacity: 0.78 },
+  resultTitle: { fontSize: 14.5, fontFamily: UI_FONT_SEMIBOLD, color: '#111827' },
+  resultSub: { fontSize: 12, fontFamily: UI_FONT, color: '#64748B', marginTop: 1 },
+  emptyCard: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 22,
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+    padding: 26,
+    alignItems: 'center',
+    gap: 6,
+  },
+  emptyTitle: { fontSize: 19, fontFamily: DISPLAY_FONT, color: '#111827' },
+  emptySub: { fontSize: 13, fontFamily: UI_FONT, color: '#64748B', textAlign: 'center' },
 });

@@ -15,6 +15,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { CircleIconButton } from '@/components/CircleIconButton';
 import { DotGridBackground } from '@/components/DotGridBackground';
 import { ProjectFormModal } from '@/components/ProjectFormModal';
 import {
@@ -292,13 +293,11 @@ export default function ProjectDetailScreen() {
         {/* Header */}
         <View style={styles.headerRow}>
           <View style={styles.headerLeft}>
-            <Pressable
+            <CircleIconButton
+              icon="arrow-back"
               onPress={handleBack}
-              style={({ pressed }) => [styles.circleBtn, pressed && styles.pressed]}
-              accessibilityRole="button"
-              accessibilityLabel="Go back">
-              <Ionicons name="arrow-back" size={18} color="#1E293B" />
-            </Pressable>
+              accessibilityLabel="Go back"
+            />
 
             <Text style={styles.title} numberOfLines={1}>
               {project.name}
@@ -347,30 +346,30 @@ export default function ProjectDetailScreen() {
           </View>
 
           <View style={styles.quickLinksRow}>
-            <Pressable
-              onPress={() => void handleOpenLink(project.resources.githubUrl, 'GitHub')}
-              style={({ pressed }) => [styles.quickPill, pressed && styles.pressed]}>
-              <View style={styles.quickPillInner}>
+            <View style={styles.quickPill}>
+              <Pressable
+                onPress={() => void handleOpenLink(project.resources.githubUrl, 'GitHub')}
+                style={styles.quickPillInner}>
                 <Ionicons name="logo-github" size={15} color="#1E293B" />
                 <Text style={styles.quickPillText}>GitHub</Text>
-              </View>
-            </Pressable>
-            <Pressable
-              onPress={() => void handleOpenLink(project.resources.figmaUrl, 'Figma')}
-              style={({ pressed }) => [styles.quickPill, pressed && styles.pressed]}>
-              <View style={styles.quickPillInner}>
+              </Pressable>
+            </View>
+            <View style={styles.quickPill}>
+              <Pressable
+                onPress={() => void handleOpenLink(project.resources.figmaUrl, 'Figma')}
+                style={styles.quickPillInner}>
                 <Ionicons name="color-palette-outline" size={15} color="#1E293B" />
                 <Text style={styles.quickPillText}>Figma</Text>
-              </View>
-            </Pressable>
-            <Pressable
-              onPress={() => void handleOpenLink(project.resources.liveUrl, 'Live Site')}
-              style={({ pressed }) => [styles.quickPill, pressed && styles.pressed]}>
-              <View style={styles.quickPillInner}>
+              </Pressable>
+            </View>
+            <View style={styles.quickPill}>
+              <Pressable
+                onPress={() => void handleOpenLink(project.resources.liveUrl, 'Live Site')}
+                style={styles.quickPillInner}>
                 <Ionicons name="globe-outline" size={15} color="#1E293B" />
                 <Text style={styles.quickPillText}>Live</Text>
-              </View>
-            </Pressable>
+              </Pressable>
+            </View>
           </View>
         </View>
 
@@ -907,7 +906,7 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
   },
   fallbackBtnText: { fontSize: 14, fontFamily: UI_FONT_SEMIBOLD, color: '#0C4A6E' },
-  scrollContent: { paddingHorizontal: 18, gap: 12 },
+  scrollContent: { paddingHorizontal: 20, gap: 12 },
   headerRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -915,16 +914,6 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   headerLeft: { flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 },
-  circleBtn: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   title: { fontSize: 26, fontFamily: DISPLAY_FONT, color: '#111827', flexShrink: 1 },
   statusPill: {
     backgroundColor: '#9FF0C4',
@@ -956,15 +945,19 @@ const styles = StyleSheet.create({
   quickLinksRow: { flexDirection: 'row', gap: 8, marginTop: 2 },
   quickPill: {
     flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
     backgroundColor: '#FFFFFF',
     borderRadius: 12,
-    paddingVertical: 9,
     borderWidth: 1,
     borderColor: 'rgba(15,23,42,0.06)',
+    overflow: 'hidden',
   },
-  quickPillInner: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  quickPillInner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 9,
+    gap: 6,
+  },
   quickPillText: { fontSize: 13, fontWeight: '600', color: '#0F172A' },
   sectionHeader: {
     flexDirection: 'row',
@@ -1109,5 +1102,4 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  pressed: { opacity: 0.75 },
 });

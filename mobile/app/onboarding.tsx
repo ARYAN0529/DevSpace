@@ -1,81 +1,127 @@
-import { Ionicons } from '@expo/vector-icons';
 import * as Linking from 'expo-linking';
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as WebBrowser from 'expo-web-browser';
-import React, { useCallback, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
-  FlatList,
-  NativeScrollEvent,
-  NativeSyntheticEvent,
+  Image,
+  KeyboardAvoidingView,
+  Modal,
+  Platform,
   Pressable,
   StyleSheet,
   Text,
+  TextInput,
   View,
   useWindowDimensions,
 } from 'react-native';
+import Animated, {
+  Easing,
+  useAnimatedStyle,
+  useSharedValue,
+  withRepeat,
+  withSequence,
+  withSpring,
+  withTiming,
+} from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { DotGridBackground } from '@/components/DotGridBackground';
-import { DISPLAY_FONT, MONO_FONT, UI_FONT, UI_FONT_SEMIBOLD } from '@/constants/fonts';
+import { DISPLAY_FONT, MONO_FONT, UI_FONT, UI_FONT_MEDIUM } from '@/constants/fonts';
 import { useOnboardingStore } from '@/store/onboardingStore';
 
+const HERO_IMAGE = require('../assets/Gemini_Generated_Image_cffe347a1bacce62.png');
+const GOOGLE_LOGO = require('../assets/google-logo.png');
+
 WebBrowser.maybeCompleteAuthSession();
-
-interface OnboardingSlide {
-  id: string;
-  titleLine1: string;
-  titleLine2Prefix: string;
-  highlightWord: string;
-  subtitle: string;
-}
-
-const SLIDES: OnboardingSlide[] = [
-  {
-    id: 'studio',
-    titleLine1: 'YOUR CREATIVE',
-    titleLine2Prefix: 'STUDIO,',
-    highlightWord: 'ORGANIZED.',
-    subtitle:
-      'Keep your projects, UI inspiration, developer vault, and monthly learning scale together in one calm workspace.',
-  },
-  {
-    id: 'vault',
-    titleLine1: 'CURATE YOUR',
-    titleLine2Prefix: 'DEV',
-    highlightWord: 'VAULT.',
-    subtitle:
-      'Save snippets, design references, and architecture notes in a fast, searchable space built for builders.',
-  },
-  {
-    id: 'learning',
-    titleLine1: 'GROW EVERY',
-    titleLine2Prefix: 'SINGLE',
-    highlightWord: 'MONTH.',
-    subtitle:
-      'Track what you ship, capture what you learn, and sync your creative momentum seamlessly across devices.',
-  },
-];
 
 export default function OnboardingScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
   const completeOnboarding = useOnboardingStore((s) => s.completeOnboarding);
+  const setUserName = useOnboardingStore((s) => s.setUserName);
+  const existingUserName = useOnboardingStore((s) => s.userName);
 
-  const flatListRef = useRef<FlatList<OnboardingSlide>>(null);
-  const [activeIndex, setActiveIndex] = useState(0);
   const [loadingProvider, setLoadingProvider] = useState<'google' | null>(null);
+  const [nameModalVisible, setNameModalVisible] = useState(false);
+  const [nameDraft, setNameDraft] = useState('');
+  const [nameError, setNameError] = useState<string | null>(null);
 
-  const cardHeight = Math.min(Math.max(height * 0.3, 195), 270);
-  const activeSlide = SLIDES[activeIndex] ?? SLIDES[0];
+  const cardHeight = Math.min(width - 44, Math.max(height * 0.37, 255));
+
+  const entranceOpacity = useSharedValue(0);
+  const entranceScale = useSharedValue(0.9);
+  const floatY = useSharedValue(0);
+  const tiltDeg = useSharedValue(0);
+  const tapBounce = useSharedValue(1);
+
+  useEffect(() => {
+    entranceOpacity.value = withTiming(1, { duration: 480, easing: Easing.out(Easing.cubic) });
+    entranceScale.value = withSpring(1, { damping: 12, stiffness: 120 });
+
+    floatY.value = withRepeat(
+      withSequence(
+        withTiming(-6, { duration: 1800, easing: Easing.inOut(Easing.sin) }),
+        withTiming(6, { duration: 1800, easing: Easing.inOut(Easing.sin) })
+      ),
+      -1,
+      true
+    );
+
+    tiltDeg.value = withRepeat(
+      withSequence(
+        withTiming(-1.4, { duration: 2200, easing: Easing.inOut(Easing.sin) }),
+        withTiming(1.4, { duration: 2200, easing: Easing.inOut(Easing.sin) })
+      ),
+      -1,
+      true
+    );
+  }, [entranceOpacity, entranceScale, floatY, tiltDeg]);
+
+  const heroImageAnimatedStyle = useAnimatedStyle(() => ({
+    opacity: entranceOpacity.value,
+    transform: [
+      { translateY: floatY.value },
+      { rotate: `${tiltDeg.value}deg` },
+      { scale: entranceScale.value * tapBounce.value * 1.05 },
+    ],
+  }));
+
+  const handleHeroPress = useCallback(() => {
+    tapBounce.set(
+      withSequence(
+        withSpring(1.06, { damping: 8, stiffness: 260 }),
+        withSpring(1, { damping: 10, stiffness: 180 })
+      )
+    );
+  }, [tapBounce]);
 
   const handleSkip = useCallback(async () => {
     await completeOnboarding();
     router.replace('/(drawer)');
   }, [completeOnboarding, router]);
+
+  const openNamePrompt = useCallback(() => {
+    setNameDraft(existingUserName);
+    setNameError(null);
+    setNameModalVisible(true);
+  }, [existingUserName]);
+
+  const handleSaveName = useCallback(async () => {
+    const trimmed = nameDraft.trim();
+    if (!trimmed) {
+      setNameError('Please enter your name.');
+      return;
+    }
+    setNameError(null);
+    await setUserName(trimmed);
+    setNameModalVisible(false);
+    await completeOnboarding();
+    router.replace('/(drawer)');
+  }, [completeOnboarding, nameDraft, router, setUserName]);
 
   const handleOAuth = useCallback(
     async (provider: 'google') => {
@@ -94,7 +140,7 @@ export default function OnboardingScreen() {
               {
                 text: 'Continue',
                 onPress: () => {
-                  void handleSkip();
+                  openNamePrompt();
                 },
               },
               { text: 'Cancel', style: 'cancel' },
@@ -129,8 +175,7 @@ export default function OnboardingScreen() {
               });
             }
 
-            await completeOnboarding();
-            router.replace('/(drawer)');
+            openNamePrompt();
           }
         }
       } catch (err) {
@@ -140,24 +185,8 @@ export default function OnboardingScreen() {
         setLoadingProvider(null);
       }
     },
-    [completeOnboarding, handleSkip, loadingProvider, router]
+    [loadingProvider, openNamePrompt]
   );
-
-  const handleMomentumScrollEnd = useCallback(
-    (event: NativeSyntheticEvent<NativeScrollEvent>) => {
-      const offsetX = event.nativeEvent.contentOffset.x;
-      const nextIndex = Math.round(offsetX / width);
-      if (nextIndex >= 0 && nextIndex < SLIDES.length) {
-        setActiveIndex(nextIndex);
-      }
-    },
-    [width]
-  );
-
-  const handleSelectSlide = useCallback((index: number) => {
-    setActiveIndex(index);
-    flatListRef.current?.scrollToIndex({ index, animated: true });
-  }, []);
 
   return (
     <View style={styles.root}>
@@ -169,7 +198,7 @@ export default function OnboardingScreen() {
           styles.container,
           {
             paddingTop: 12,
-            paddingBottom: Math.max(insets.bottom, 16) + 8,
+            paddingBottom: Math.max(insets.bottom, 16) + 22,
           },
         ]}>
         {/* Top Header */}
@@ -192,64 +221,41 @@ export default function OnboardingScreen() {
           </View>
         </View>
 
-        {/* Middle Carousel + Copy */}
+        {/* Middle Hero + Copy */}
         <View style={styles.middleSection}>
-          <View style={styles.carouselContainer}>
-            <FlatList
-              ref={flatListRef}
-              data={SLIDES}
-              keyExtractor={(item) => item.id}
-              horizontal
-              pagingEnabled
-              showsHorizontalScrollIndicator={false}
-              bounces={false}
-              onMomentumScrollEnd={handleMomentumScrollEnd}
-              getItemLayout={(_, index) => ({
-                length: width,
-                offset: width * index,
-                index,
-              })}
-              renderItem={() => (
-                <View style={[styles.slideWrapper, { width }]}>
-                  <View style={[styles.heroCard, { height: cardHeight }]} />
-                </View>
-              )}
-            />
+          <View style={styles.slideWrapper}>
+            <View style={[styles.heroCard, { height: cardHeight }]}>
+              <Pressable
+                onPress={handleHeroPress}
+                style={styles.heroPressFill}
+                accessibilityRole="button"
+                accessibilityLabel="Animate illustration">
+                <Animated.Image
+                  source={HERO_IMAGE}
+                  style={[styles.heroImage, heroImageAnimatedStyle]}
+                  resizeMode="cover"
+                />
+              </Pressable>
+            </View>
           </View>
 
           <View style={styles.copySection}>
-            {/* Pagination Dots */}
-            <View style={styles.paginationRow}>
-              {SLIDES.map((slide, index) => {
-                const isActive = index === activeIndex;
-                return (
-                  <Pressable
-                    key={slide.id}
-                    onPress={() => handleSelectSlide(index)}
-                    hitSlop={8}
-                    accessibilityRole="button"
-                    accessibilityLabel={`Go to slide ${index + 1}`}>
-                    <View
-                      style={[styles.dot, isActive ? styles.dotActive : styles.dotInactive]}
-                    />
-                  </Pressable>
-                );
-              })}
-            </View>
-
             {/* Headline */}
             <View style={styles.headlineBlock}>
-              <Text style={styles.headlineText}>{activeSlide.titleLine1}</Text>
+              <Text style={styles.headlineText}>YOUR CREATIVE</Text>
               <View style={styles.headlineSecondLine}>
-                <Text style={styles.headlineText}>{activeSlide.titleLine2Prefix} </Text>
+                <Text style={styles.headlineText}>STUDIO, </Text>
                 <View style={styles.highlightPill}>
-                  <Text style={styles.highlightText}>{activeSlide.highlightWord}</Text>
+                  <Text style={styles.highlightText}>ORGANIZED.</Text>
                 </View>
               </View>
             </View>
 
             {/* Subtitle */}
-            <Text style={styles.subtitleText}>{activeSlide.subtitle}</Text>
+            <Text style={styles.subtitleText}>
+              Keep your projects, UI inspiration, developer vault, and monthly learning scale
+              together in one calm workspace.
+            </Text>
           </View>
         </View>
 
@@ -265,16 +271,18 @@ export default function OnboardingScreen() {
               disabled={loadingProvider !== null}
               style={styles.buttonFill}
               accessibilityRole="button"
-              accessibilityLabel="Continue with Google">
+              accessibilityLabel="Sign in with Google">
               {loadingProvider === 'google' ? (
-                <ActivityIndicator size="small" color="#0F172A" />
+                <ActivityIndicator size="small" color="#1F1F1F" />
               ) : (
                 <View style={styles.buttonContent}>
-                  <View style={styles.googleIconWrap}>
-                    <Ionicons name="logo-google" size={15} color="#4285F4" />
-                  </View>
+                  <Image
+                    source={GOOGLE_LOGO}
+                    style={styles.googleLogo}
+                    resizeMode="contain"
+                  />
                   <Text style={styles.primaryButtonText} numberOfLines={1}>
-                    Continue with Google
+                    Sign in with Google
                   </Text>
                 </View>
               )}
@@ -286,6 +294,50 @@ export default function OnboardingScreen() {
           </Text>
         </View>
       </View>
+
+      {/* Post-Google Sign-In Username Pop-up */}
+      <Modal
+        visible={nameModalVisible}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setNameModalVisible(false)}>
+        <KeyboardAvoidingView
+          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+          style={styles.modalBackdrop}>
+          <View style={styles.nameCard}>
+            <Text style={styles.nameTitle}>Add your name</Text>
+            <Text style={styles.nameSubtitle}>
+              This will appear on your home screen and profile.
+            </Text>
+
+            <TextInput
+              value={nameDraft}
+              onChangeText={(val) => {
+                setNameDraft(val);
+                if (nameError) setNameError(null);
+              }}
+              placeholder="Enter your name..."
+              placeholderTextColor="#94A3B8"
+              autoFocus
+              autoCapitalize="words"
+              returnKeyType="done"
+              onSubmitEditing={() => void handleSaveName()}
+              style={[styles.nameInput, nameError && styles.nameInputError]}
+            />
+            {nameError ? <Text style={styles.nameErrorText}>{nameError}</Text> : null}
+
+            <View style={styles.nameSaveBtn}>
+              <Pressable
+                onPress={() => void handleSaveName()}
+                style={styles.buttonFill}
+                accessibilityRole="button"
+                accessibilityLabel="Save name and continue">
+                <Text style={styles.primaryButtonText}>Continue</Text>
+              </Pressable>
+            </View>
+          </View>
+        </KeyboardAvoidingView>
+      </Modal>
     </View>
   );
 }
@@ -349,11 +401,8 @@ const styles = StyleSheet.create({
   },
   middleSection: {
     flex: 1,
-    justifyContent: 'flex-start',
-    paddingTop: 28,
-  },
-  carouselContainer: {
-    width: '100%',
+    justifyContent: 'center',
+    paddingVertical: 12,
   },
   slideWrapper: {
     paddingHorizontal: 22,
@@ -361,31 +410,23 @@ const styles = StyleSheet.create({
   heroCard: {
     width: '100%',
     borderRadius: 26,
-    backgroundColor: '#F1F2F4',
+    backgroundColor: '#F4F7FB',
     borderWidth: 1,
     borderColor: '#E5E7EB',
+    overflow: 'hidden',
+  },
+  heroPressFill: {
+    flex: 1,
+    width: '100%',
+    height: '100%',
+  },
+  heroImage: {
+    width: '100%',
+    height: '100%',
   },
   copySection: {
     paddingHorizontal: 22,
-    marginTop: 18,
-  },
-  paginationRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    marginBottom: 14,
-  },
-  dot: {
-    height: 6,
-    borderRadius: 999,
-  },
-  dotActive: {
-    width: 24,
-    backgroundColor: '#8FD3F4',
-  },
-  dotInactive: {
-    width: 6,
-    backgroundColor: '#D8DCE2',
+    marginTop: 24,
   },
   headlineBlock: {
     gap: 2,
@@ -422,13 +463,13 @@ const styles = StyleSheet.create({
   },
   footerSection: {
     paddingHorizontal: 22,
-    paddingTop: 16,
-    gap: 12,
+    paddingTop: 8,
+    gap: 10,
   },
   buttonFill: {
     flex: 1,
     width: '100%',
-    paddingHorizontal: 20,
+    paddingHorizontal: 16,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -440,32 +481,23 @@ const styles = StyleSheet.create({
   },
   primaryButton: {
     width: '100%',
-    height: 54,
-    borderRadius: 27,
+    height: 48,
+    borderRadius: 24,
     backgroundColor: '#B4E1FA',
-    borderWidth: 1.5,
+    marginBottom: 4,
+    borderWidth: 1,
     borderColor: '#7CC8F2',
-    borderBottomWidth: 3,
     overflow: 'hidden',
-    shadowColor: '#0F172A',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.08,
-    shadowRadius: 4,
-    elevation: 2,
   },
-  googleIconWrap: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    backgroundColor: '#FFFFFF',
-    alignItems: 'center',
-    justifyContent: 'center',
+  googleLogo: {
+    width: 20,
+    height: 20,
   },
   primaryButtonText: {
-    fontSize: 16,
-    fontFamily: UI_FONT_SEMIBOLD,
-    color: '#0F172A',
-    letterSpacing: -0.2,
+    fontSize: 15,
+    lineHeight: 20,
+    fontFamily: UI_FONT_MEDIUM,
+    color: '#1F1F1F',
   },
   buttonDisabled: {
     opacity: 0.7,
@@ -473,9 +505,71 @@ const styles = StyleSheet.create({
   footerCaption: {
     marginTop: 4,
     textAlign: 'center',
-    fontSize: 12,
+    fontSize: 11,
     color: '#64748B',
     fontFamily: MONO_FONT,
-    letterSpacing: -0.2,
+    letterSpacing: -0.3,
+  },
+  modalBackdrop: {
+    flex: 1,
+    backgroundColor: 'rgba(15, 23, 42, 0.35)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 24,
+  },
+  nameCard: {
+    width: '100%',
+    maxWidth: 360,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 24,
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+    padding: 22,
+    gap: 10,
+    shadowColor: '#0F172A',
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.12,
+    shadowRadius: 20,
+    elevation: 8,
+  },
+  nameTitle: {
+    fontSize: 26,
+    fontFamily: DISPLAY_FONT,
+    color: '#111827',
+  },
+  nameSubtitle: {
+    fontSize: 13.5,
+    lineHeight: 20,
+    fontFamily: UI_FONT,
+    color: '#64748B',
+    marginBottom: 4,
+  },
+  nameInput: {
+    backgroundColor: '#F8FAFC',
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+    borderRadius: 14,
+    paddingHorizontal: 14,
+    height: 46,
+    fontSize: 15,
+    fontFamily: UI_FONT,
+    color: '#0F172A',
+  },
+  nameInputError: {
+    borderColor: '#EF4444',
+  },
+  nameErrorText: {
+    fontSize: 12,
+    fontFamily: UI_FONT,
+    color: '#DC2626',
+  },
+  nameSaveBtn: {
+    marginTop: 4,
+    height: 46,
+    borderRadius: 23,
+    backgroundColor: '#B4E1FA',
+    borderWidth: 1,
+    borderColor: '#7CC8F2',
+    overflow: 'hidden',
   },
 });

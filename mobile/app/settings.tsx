@@ -25,6 +25,9 @@ export default function SettingsScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const resetOnboarding = useOnboardingStore((s) => s.resetOnboarding);
+  const userName = useOnboardingStore((s) => s.userName);
+  const displayName = userName.trim() || 'Aryan Sharma';
+  const avatarInitial = displayName.charAt(0).toUpperCase();
 
   const [theme, setTheme] = useState<ThemeOption>('Light');
   const [accent, setAccent] = useState('#BAE6FD');
@@ -88,10 +91,10 @@ export default function SettingsScreen() {
           <View style={styles.profileCard}>
             <View style={styles.profileLeft}>
               <View style={styles.avatarCircle}>
-                <Text style={styles.avatarText}>A</Text>
+                <Text style={styles.avatarText}>{avatarInitial}</Text>
               </View>
               <View>
-                <Text style={styles.profileName}>Aryan Sharma</Text>
+                <Text style={styles.profileName}>{displayName}</Text>
                 <Text style={styles.profileEmail}>aryan@designspace.co</Text>
               </View>
             </View>

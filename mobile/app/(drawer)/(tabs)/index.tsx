@@ -20,6 +20,7 @@ import { DotGridBackground } from '@/components/DotGridBackground';
 import { DISPLAY_FONT, UI_FONT, UI_FONT_MEDIUM, UI_FONT_SEMIBOLD } from '@/constants/fonts';
 import { COLORS, SHADOWS, configureSmoothLayout } from '@/constants/theme';
 import { DayKey, TaskItem, useHomeStore } from '@/store/homeStore';
+import { useOnboardingStore } from '@/store/onboardingStore';
 import { useProjectsStore } from '@/store/projectsStore';
 
 const DEFAULT_TAG_STYLE = { bg: '#E0F2FE', text: '#0C4A6E' };
@@ -108,6 +109,9 @@ export default function HomeDashboard() {
 
   const { tasksByDay, hydrate, toggleTask, addTask, deleteTask } = useHomeStore();
   const { projects, hydrate: hydrateProjects } = useProjectsStore();
+  const userName = useOnboardingStore((s) => s.userName);
+  const displayName = userName.trim() || 'Aryan';
+  const avatarInitial = displayName.charAt(0).toUpperCase();
 
   const [weekOffset, setWeekOffset] = useState(0);
   const [expandedDays, setExpandedDays] = useState<Record<DayKey, boolean>>({
@@ -203,7 +207,7 @@ export default function HomeDashboard() {
             {/* Top Greeting Header */}
             <View style={styles.headerRow}>
               <View style={styles.headerTextCol}>
-                <Text style={styles.greetingTitle}>Good evening, Aryan</Text>
+                <Text style={styles.greetingTitle}>Hy, {displayName}</Text>
                 <Text style={styles.greetingSubtitle}>What are you designing today?</Text>
               </View>
 
@@ -224,7 +228,7 @@ export default function HomeDashboard() {
                     style={styles.centerFill}
                     accessibilityRole="button"
                     accessibilityLabel="Open profile menu">
-                    <Ionicons name="person-outline" size={20} color="#1E293B" />
+                    <Text style={styles.profileLetter}>{avatarInitial}</Text>
                   </Pressable>
                 </View>
               </View>
@@ -335,13 +339,13 @@ export default function HomeDashboard() {
                             placeholderTextColor="#94A3B8"
                             style={styles.addTaskInput}
                           />
-                        <View style={styles.addButton}>
-                          <Pressable
-                            onPress={handleAddTodayTask}
-                            style={styles.centerFill}>
-                            <Text style={styles.addButtonText}>Add</Text>
-                          </Pressable>
-                        </View>
+                          <View style={styles.addButton}>
+                            <Pressable
+                              onPress={handleAddTodayTask}
+                              style={styles.centerFill}>
+                              <Text style={styles.addButtonText}>Add</Text>
+                            </Pressable>
+                          </View>
                         </View>
                       </>
                     )}
@@ -519,7 +523,7 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   headerTextCol: { flex: 1 },
-  greetingTitle: { fontSize: 28, fontFamily: DISPLAY_FONT, color: COLORS.inkPrimary },
+  greetingTitle: { fontSize: 30, fontFamily: DISPLAY_FONT, color: COLORS.inkPrimary },
   greetingSubtitle: { marginTop: 2, fontSize: 13.5, fontFamily: UI_FONT, color: COLORS.inkMuted },
   headerActions: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   iconCircleBtn: {
@@ -532,7 +536,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  profileCircleBtn: { backgroundColor: '#F3F4F6' },
+  profileCircleBtn: {
+    backgroundColor: '#FFF8E7',
+    borderColor: '#F3E1B6',
+    overflow: 'hidden',
+  },
+  profileLetter: {
+    fontSize: 21,
+    fontFamily: DISPLAY_FONT,
+    color: '#78350F',
+    lineHeight: 24,
+  },
   weekRow: {
     flexDirection: 'row',
     alignItems: 'center',

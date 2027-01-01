@@ -300,20 +300,22 @@ export default function ProjectsScreen() {
                 ? 'Create your first workspace to track tasks, links, notes, and env vars.'
                 : 'Try another search term or reset your status filter.'}
             </Text>
-            <Pressable
-              onPress={() => {
-                if (projects.length === 0) {
-                  setFormOpen(true);
-                } else {
-                  setSearch('');
-                  setActiveFilter('All');
-                }
-              }}
-              style={({ pressed }) => [styles.emptyBtn, pressed && styles.pressed]}>
-              <Text style={styles.emptyBtnText}>
-                {projects.length === 0 ? 'Create project' : 'Clear filters'}
-              </Text>
-            </Pressable>
+            <View style={styles.emptyBtn}>
+              <Pressable
+                onPress={() => {
+                  if (projects.length === 0) {
+                    setFormOpen(true);
+                  } else {
+                    setSearch('');
+                    setActiveFilter('All');
+                  }
+                }}
+                style={styles.emptyBtnInner}>
+                <Text style={styles.emptyBtnText}>
+                  {projects.length === 0 ? 'Create project' : 'Clear filters'}
+                </Text>
+              </Pressable>
+            </View>
           </View>
         ) : compactGrid ? (
           <View style={styles.gridWrap}>
@@ -452,8 +454,15 @@ const styles = StyleSheet.create({
     marginTop: 8,
     backgroundColor: '#BAE6FD',
     borderRadius: 999,
+    borderWidth: 1,
+    borderColor: '#93D5FA',
+    overflow: 'hidden',
+  },
+  emptyBtnInner: {
     paddingHorizontal: 18,
     paddingVertical: 9,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   emptyBtnText: { fontSize: 13, fontFamily: UI_FONT_SEMIBOLD, color: '#0C4A6E' },
   cardsList: { width: '100%' },
@@ -540,5 +549,4 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
   },
   tagText: { fontSize: 11.5, fontFamily: UI_FONT_MEDIUM, color: '#334155' },
-  pressed: { opacity: 0.75 },
 });

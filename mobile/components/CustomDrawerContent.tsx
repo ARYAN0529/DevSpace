@@ -5,8 +5,10 @@ import React from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { CircleIconButton } from '@/components/CircleIconButton';
 import { DotGridBackground } from '@/components/DotGridBackground';
-import { DISPLAY_FONT } from '@/constants/fonts';
+import { DISPLAY_FONT, UI_FONT, UI_FONT_SEMIBOLD } from '@/constants/fonts';
+import { useOnboardingStore } from '@/store/onboardingStore';
 
 type CustomDrawerContentProps = Parameters<
   NonNullable<React.ComponentProps<typeof Drawer>['drawerContent']>
@@ -44,6 +46,9 @@ export function CustomDrawerContent({ navigation }: CustomDrawerContentProps) {
   const router = useRouter();
   const pathname = usePathname();
   const insets = useSafeAreaInsets();
+  const userName = useOnboardingStore((s) => s.userName);
+  const displayName = userName.trim() || 'Aryan';
+  const avatarInitial = displayName.charAt(0).toUpperCase();
 
   const isRouteActive = (href: Href) => {
     const target = typeof href === 'string' ? href.replace('/(drawer)/(tabs)', '').replace('/(drawer)', '') : '';
@@ -82,23 +87,23 @@ export function CustomDrawerContent({ navigation }: CustomDrawerContentProps) {
               <Text style={styles.brandName}>DevSpace</Text>
             </View>
 
-            <Pressable
+            <CircleIconButton
+              icon="close"
+              size={32}
+              iconColor="#475569"
               onPress={() => navigation.closeDrawer()}
-              style={({ pressed }) => [styles.closeBtn, pressed && styles.pressed]}
-              accessibilityRole="button"
-              accessibilityLabel="Close menu">
-              <Ionicons name="close" size={18} color="#475569" />
-            </Pressable>
+              accessibilityLabel="Close menu"
+            />
           </View>
 
           {/* Profile Card */}
           <View style={styles.profileCard}>
             <View style={styles.profileTop}>
               <View style={styles.avatarCircle}>
-                <Text style={styles.avatarText}>A</Text>
+                <Text style={styles.avatarText}>{avatarInitial}</Text>
               </View>
               <View style={styles.profileMeta}>
-                <Text style={styles.profileName}>Aryan</Text>
+                <Text style={styles.profileName}>{displayName}</Text>
                 <Text style={styles.profileEmail}>Creative Studio</Text>
               </View>
               <View style={styles.syncedPill}>
@@ -114,15 +119,14 @@ export function CustomDrawerContent({ navigation }: CustomDrawerContentProps) {
               {MENU_LINKS.map((item) => {
                 const active = isRouteActive(item.href);
                 return (
-                  <Pressable
+                  <View
                     key={item.label}
-                    onPress={() => handleNavigate(item.href)}
-                    style={({ pressed }) => [
-                      styles.linkRow,
-                      active && styles.linkRowActive,
-                      pressed && styles.linkPressed,
-                    ]}>
-                    <View style={styles.linkInner}>
+                    style={[styles.linkRow, active && styles.linkRowActive]}>
+                    <Pressable
+                      onPress={() => handleNavigate(item.href)}
+                      style={styles.linkInner}
+                      accessibilityRole="button"
+                      accessibilityState={active ? { selected: true } : {}}>
                       <View style={[styles.linkIconBox, { backgroundColor: item.badgeBg }]}>
                         <Ionicons name={item.icon} size={18} color={item.iconColor} />
                       </View>
@@ -139,8 +143,8 @@ export function CustomDrawerContent({ navigation }: CustomDrawerContentProps) {
                         size={16}
                         color={active ? '#0C4A6E' : '#94A3B8'}
                       />
-                    </View>
-                  </Pressable>
+                    </Pressable>
+                  </View>
                 );
               })}
             </View>
@@ -176,16 +180,6 @@ const styles = StyleSheet.create({
   },
   logoLetter: { fontSize: 19, fontFamily: DISPLAY_FONT, color: '#111827' },
   brandName: { fontSize: 21, fontFamily: DISPLAY_FONT, color: '#18181B' },
-  closeBtn: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   profileCard: {
     backgroundColor: '#E0F2FE',
     borderRadius: 22,
@@ -222,64 +216,42 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
   },
   syncedDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#059669' },
-  syncedText: { fontSize: 11, fontWeight: '600', color: '#065F46' },
+  syncedText: { fontSize: 11, fontFamily: UI_FONT_SEMIBOLD, color: '#065F46' },
   section: { gap: 12 },
-  sectionLabel: {
-    fontSize: 11,
-    fontWeight: '700',
-    letterSpacing: 0.8,
-    color: '#64748B',
-    paddingLeft: 4,
-  },
   linksGroup: {
-    gap: 16,
+    gap: 14,
   },
   linkRow: {
     backgroundColor: '#FFFFFF',
     borderRadius: 20,
     borderWidth: 1,
     borderColor: '#E2E8F0',
-    paddingHorizontal: 16,
-    paddingVertical: 16,
+    overflow: 'hidden',
   },
   linkRowActive: { backgroundColor: '#E0F2FE', borderColor: '#93D5FA' },
-  linkPressed: { backgroundColor: '#F8FAFC' },
   linkInner: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    paddingHorizontal: 16,
+    paddingVertical: 15,
+    gap: 12,
   },
   linkIconBox: {
-    width: 34,
-    height: 34,
+    width: 36,
+    height: 36,
     borderRadius: 11,
     alignItems: 'center',
     justifyContent: 'center',
   },
   linkTextCol: { flex: 1 },
-  linkLabel: { flex: 1, fontSize: 14, fontWeight: '600', color: '#1E293B' },
+  linkLabel: { fontSize: 14.5, fontFamily: UI_FONT_SEMIBOLD, color: '#1E293B' },
   linkLabelActive: { color: '#0C4A6E' },
-  linkSub: { fontSize: 11.5, color: '#64748B', marginTop: 1 },
+  linkSub: { fontSize: 12, fontFamily: UI_FONT, color: '#64748B', marginTop: 1 },
   footer: { gap: 10, paddingTop: 8 },
-  onboardingBtn: {
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1,
-    borderColor: '#CBD5E1',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  onboardingInner: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  onboardingText: { fontSize: 13, fontWeight: '600', color: '#0C4A6E' },
   versionText: {
     textAlign: 'center',
     fontSize: 11,
+    fontFamily: UI_FONT,
     color: '#94A3B8',
   },
-  pressed: { opacity: 0.78 },
 });

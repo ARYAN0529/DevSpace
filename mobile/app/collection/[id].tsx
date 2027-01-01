@@ -18,6 +18,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { CircleIconButton } from '@/components/CircleIconButton';
 import { DotGridBackground } from '@/components/DotGridBackground';
 import { DISPLAY_FONT, MONO_FONT, UI_FONT, UI_FONT_SEMIBOLD } from '@/constants/fonts';
 import { configureSmoothLayout } from '@/constants/theme';
@@ -217,13 +218,11 @@ export default function CollectionDetailScreen() {
         {/* Header */}
         <View style={styles.headerRow}>
           <View style={styles.headerLeft}>
-            <Pressable
+            <CircleIconButton
+              icon="arrow-back"
               onPress={handleBack}
-              style={({ pressed }) => [styles.circleBtn, pressed && styles.pressed]}
-              accessibilityRole="button"
-              accessibilityLabel="Go back">
-              <Ionicons name="arrow-back" size={18} color="#1E293B" />
-            </Pressable>
+              accessibilityLabel="Go back"
+            />
 
             <View style={styles.headerTitleCol}>
               <Text style={styles.title} numberOfLines={1}>
@@ -237,13 +236,15 @@ export default function CollectionDetailScreen() {
             </View>
           </View>
 
-          <Pressable
+          <CircleIconButton
+            icon="add"
+            iconSize={20}
+            iconColor="#0F172A"
+            backgroundColor="#BAE6FD"
+            borderColor="#93D5FA"
             onPress={openAddResource}
-            style={({ pressed }) => [styles.addBlueBtn, pressed && styles.pressed]}
-            accessibilityRole="button"
-            accessibilityLabel="Add site or theme">
-            <Ionicons name="add" size={20} color="#0F172A" />
-          </Pressable>
+            accessibilityLabel="Add site or theme"
+          />
         </View>
 
         {/* Search */}
@@ -319,37 +320,34 @@ export default function CollectionDetailScreen() {
               const hexList = isTheme ? parseHexColors(item.url) : [];
 
               return (
-                <Pressable
+                <View
                   key={item.id}
-                  onPress={() => {
-                    if (isTheme) {
-                      void handleCopy(item.id, item.url);
-                    } else {
-                      void openExternalUrl(item.url).then((ok) => {
-                        if (!ok) Alert.alert('Invalid URL', `Could not open ${item.url}`);
-                      });
-                    }
-                  }}
-                  onLongPress={() => {
-                    Alert.alert(item.title, 'Choose an action', [
-                      { text: 'Cancel', style: 'cancel' },
-                      { text: 'Edit', onPress: () => openEditResource(item) },
-                      {
-                        text: 'Delete',
-                        style: 'destructive',
-                        onPress: () => {
-                          configureSmoothLayout();
-                          deleteResource(collection.id, item.id);
+                  style={[styles.compactCard, { borderLeftColor: palette.border }]}>
+                  <Pressable
+                    onPress={() => {
+                      if (isTheme) {
+                        void handleCopy(item.id, item.url);
+                      } else {
+                        void openExternalUrl(item.url).then((ok) => {
+                          if (!ok) Alert.alert('Invalid URL', `Could not open ${item.url}`);
+                        });
+                      }
+                    }}
+                    onLongPress={() => {
+                      Alert.alert(item.title, 'Choose an action', [
+                        { text: 'Cancel', style: 'cancel' },
+                        { text: 'Edit', onPress: () => openEditResource(item) },
+                        {
+                          text: 'Delete',
+                          style: 'destructive',
+                          onPress: () => {
+                            configureSmoothLayout();
+                            deleteResource(collection.id, item.id);
+                          },
                         },
-                      },
-                    ]);
-                  }}
-                  style={({ pressed }) => [
-                    styles.compactCard,
-                    { borderLeftColor: palette.border },
-                    pressed && styles.pressed,
-                  ]}>
-                  <View style={styles.compactRow}>
+                      ]);
+                    }}
+                    style={styles.compactRow}>
                     {/* Left Visual Identity Badge */}
                     <View
                       style={[
@@ -419,8 +417,8 @@ export default function CollectionDetailScreen() {
                         <Ionicons name="ellipsis-vertical" size={15} color="#64748B" />
                       </Pressable>
                     </View>
-                  </View>
-                </Pressable>
+                  </Pressable>
+                </View>
               );
             })}
           </View>
@@ -548,7 +546,7 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
   },
   fallbackBtnText: { fontSize: 14, fontFamily: UI_FONT_SEMIBOLD, color: '#0C4A6E' },
-  scrollContent: { paddingHorizontal: 18, gap: 12 },
+  scrollContent: { paddingHorizontal: 20, gap: 12 },
   headerRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -557,27 +555,7 @@ const styles = StyleSheet.create({
   },
   headerLeft: { flexDirection: 'row', alignItems: 'center', gap: 12, flex: 1 },
   headerTitleCol: { flex: 1 },
-  circleBtn: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  addBlueBtn: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: '#BAE6FD',
-    borderWidth: 1,
-    borderColor: '#93D5FA',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  title: { fontSize: 25, fontFamily: DISPLAY_FONT, color: '#111827' },
+  title: { fontSize: 26, fontFamily: DISPLAY_FONT, color: '#111827' },
   subtitle: { fontSize: 12, color: '#64748B', marginTop: 1 },
   searchBar: {
     flexDirection: 'row',
@@ -629,12 +607,13 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#E2E8F0',
     borderLeftWidth: 4,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
+    overflow: 'hidden',
   },
   compactRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    paddingHorizontal: 12,
+    paddingVertical: 10,
     gap: 10,
   },
   compactIconBox: {
@@ -665,7 +644,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  pressed: { opacity: 0.75 },
   modalBackdrop: {
     flex: 1,
     backgroundColor: 'rgba(15, 23, 42, 0.25)',

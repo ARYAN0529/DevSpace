@@ -18,6 +18,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { CircleIconButton } from '@/components/CircleIconButton';
 import { DotGridBackground } from '@/components/DotGridBackground';
 import {
   DISPLAY_FONT,
@@ -197,30 +198,29 @@ export default function VaultScreen() {
             </View>
 
             <View style={styles.headerActions}>
-              <Pressable
+              <CircleIconButton
+                icon="search-outline"
                 onPress={() => {
                   configureSmoothLayout();
                   setSearchOpen((v) => !v);
                 }}
-                style={({ pressed }) => [styles.searchBtn, pressed && styles.pressed]}
-                accessibilityRole="button"
-                accessibilityLabel="Search vault">
-                <Ionicons name="search-outline" size={18} color="#1E293B" />
-              </Pressable>
-              <Pressable
+                accessibilityLabel="Search vault"
+              />
+              <CircleIconButton
+                icon="add"
+                iconSize={20}
+                iconColor="#0F172A"
+                backgroundColor="#BAE6FD"
+                borderColor="#93D5FA"
                 onPress={openAddModal}
-                style={({ pressed }) => [styles.addBlueBtn, pressed && styles.pressed]}
-                accessibilityRole="button"
-                accessibilityLabel={`Add ${activeTab}`}>
-                <Ionicons name="add" size={20} color="#0F172A" />
-              </Pressable>
-              <Pressable
+                accessibilityLabel={`Add ${activeTab}`}
+              />
+              <CircleIconButton
+                icon="person-outline"
+                backgroundColor="#F3F4F6"
                 onPress={() => navigation.dispatch({ type: 'OPEN_DRAWER' })}
-                style={({ pressed }) => [styles.profileBtn, pressed && styles.pressed]}
-                accessibilityRole="button"
-                accessibilityLabel="Open profile menu">
-                <Ionicons name="person-outline" size={18} color="#1E293B" />
-              </Pressable>
+                accessibilityLabel="Open profile menu"
+              />
             </View>
           </View>
 
@@ -321,13 +321,10 @@ export default function VaultScreen() {
 
                           <View style={styles.snippetFooter}>
                             <Text style={styles.projectLabel}>{snippet.project}</Text>
-                            <Pressable
-                              onPress={() => void handleCopy(snippet.id, snippet.content)}
-                              style={({ pressed }) => [
-                                styles.copyBtn,
-                                pressed && styles.pressed,
-                              ]}>
-                              <View style={styles.copyBtnInner}>
+                            <View style={styles.copyBtn}>
+                              <Pressable
+                                onPress={() => void handleCopy(snippet.id, snippet.content)}
+                                style={styles.copyBtnInner}>
                                 <Ionicons
                                   name={isCopied ? 'checkmark' : 'copy-outline'}
                                   size={14}
@@ -336,8 +333,8 @@ export default function VaultScreen() {
                                 <Text style={styles.copyText}>
                                   {isCopied ? 'Copied' : 'Copy'}
                                 </Text>
-                              </View>
-                            </Pressable>
+                              </Pressable>
+                            </View>
                           </View>
                         </View>
                       );
@@ -605,36 +602,6 @@ const styles = StyleSheet.create({
   subtitleRow: { marginTop: 2, flexDirection: 'row', alignItems: 'center', gap: 6 },
   subtitle: { fontSize: 13, color: '#475569' },
   headerActions: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  searchBtn: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  addBlueBtn: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: '#BAE6FD',
-    borderWidth: 1,
-    borderColor: '#93D5FA',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  profileBtn: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: '#F3F4F6',
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   searchBar: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -716,14 +683,18 @@ const styles = StyleSheet.create({
   copyBtn: {
     backgroundColor: '#FFFFFF',
     borderRadius: 999,
-    paddingHorizontal: 14,
-    paddingVertical: 6,
     borderWidth: 1,
     borderColor: '#E2E8F0',
+    overflow: 'hidden',
+  },
+  copyBtnInner: {
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    paddingHorizontal: 14,
+    paddingVertical: 6,
+    gap: 6,
   },
-  copyBtnInner: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   copyText: { fontSize: 13, fontFamily: UI_FONT_SEMIBOLD, color: '#0F172A' },
   shortcutCard: {
     borderRadius: 20,
@@ -772,7 +743,6 @@ const styles = StyleSheet.create({
     borderColor: '#E2E8F0',
   },
   swatchHex: { fontSize: 10, color: '#64748B', fontFamily: MONO_FONT },
-  pressed: { opacity: 0.75 },
   modalBackdrop: {
     flex: 1,
     backgroundColor: 'rgba(15, 23, 42, 0.25)',

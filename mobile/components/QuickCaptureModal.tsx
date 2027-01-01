@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Alert,
   KeyboardAvoidingView,
@@ -14,9 +14,12 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { CircleIconButton } from '@/components/CircleIconButton';
 import { DISPLAY_FONT, UI_FONT, UI_FONT_SEMIBOLD } from '@/constants/fonts';
+import { useCollectionsStore } from '@/store/collectionsStore';
 import { useHomeStore } from '@/store/homeStore';
 import { useProjectsStore } from '@/store/projectsStore';
+import { useVaultStore } from '@/store/vaultStore';
 
 export type CaptureType = 'Project' | 'Reference' | 'Note' | 'Task' | 'Token';
 
@@ -41,29 +44,45 @@ export function QuickCaptureModal({
 }: QuickCaptureModalProps) {
   const insets = useSafeAreaInsets();
   const [selectedType, setSelectedType] = useState<CaptureType>(initialType);
-  const [url, setUrl] = useState('https://mobbin.com/flows/onboarding');
-  const [title, setTitle] = useState('Mobbin — Mobile Onboarding Patterns');
-  const [notes, setNotes] = useState(
-    'Clean progressive disclosure and micro-copy for fintech welcome flows.'
-  );
-  const [collectionName, setCollectionName] = useState('UI/UX Patterns');
+  const [url, setUrl] = useState('');
+  const [title, setTitle] = useState('');
+  const [notes, setNotes] = useState('');
+  const [selectedCollectionId, setSelectedCollectionId] = useState<string>('');
   const [projectName, setProjectName] = useState('');
 
   const addTask = useHomeStore((s) => s.addTask);
-  const { projects, createProject } = useProjectsStore();
+  const { projects, createProject, hydrate: hydrateProjects } = useProjectsStore();
+  const { collections, addResource, hydrate: hydrateCollections } = useCollectionsStore();
+  const { addToken, hydrate: hydrateVault } = useVaultStore();
+
+  useEffect(() => {
+    void hydrateProjects();
+    void hydrateCollections();
+    void hydrateVault();
+  }, [hydrateCollections, hydrateProjects, hydrateVault]);
+
+  const activeCollection =
+    collections.find((c) => c.id === selectedCollectionId) ?? collections[0] ?? null;
 
   const handleModalShow = () => {
     setSelectedType(initialType);
-    if (initialType === 'Project') {
-      setTitle('');
-      setNotes('');
-    }
+    setUrl('');
+    setTitle('');
+    setNotes('');
+    setSelectedCollectionId(collections[0]?.id ?? '');
+    setProjectName('');
   };
 
   const handleSave = () => {
-    const cleanTitle = title.trim() || 'Untitled';
+    const cleanTitle = title.trim();
+    if (!cleanTitle) {
+      Alert.alert('Validation', 'Please enter a title first.');
+      return;
+    }
+
     if (selectedType === 'Task') {
       addTask('mon', cleanTitle, projectName || undefined);
+      Alert.alert('Saved!', `Task "${cleanTitle}" added to Home.`);
     } else if (selectedType === 'Project') {
       createProject({
         name: cleanTitle,
@@ -72,15 +91,28 @@ export function QuickCaptureModal({
         tags: ['Design'],
         theme: 'sky',
       });
+      Alert.alert('Saved!', `Project "${cleanTitle}" created.`);
+    } else if (selectedType === 'Token') {
+      addToken({
+        title: cleanTitle,
+        badge: 'Token',
+        content: notes.trim() || url.trim() || ':root { --token: 16px; }',
+        project: projectName || 'Design Vault',
+      });
+      Alert.alert('Saved!', `Token "${cleanTitle}" added to Design Vault.`);
+    } else if (activeCollection) {
+      addResource(activeCollection.id, {
+        title: cleanTitle,
+        url: url.trim() || notes.trim() || 'https://',
+        description: notes.trim(),
+        category: 'Site',
+        tags: [],
+      });
+      Alert.alert('Saved!', `${selectedType} "${cleanTitle}" saved to ${activeCollection.title}.`);
+    } else {
+      Alert.alert('No collection', 'Create a collection first to save references.');
+      return;
     }
-    Alert.alert(
-      'Saved!',
-      selectedType === 'Task'
-        ? `Task "${cleanTitle}" added to Today on Home.`
-        : selectedType === 'Project'
-          ? `Project "${cleanTitle}" created.`
-          : `${selectedType} "${cleanTitle}" added to ${collectionName}.`
-    );
     onClose();
   };
 
@@ -107,13 +139,15 @@ export function QuickCaptureModal({
             {/* Header */}
             <View style={styles.headerRow}>
               <Text style={styles.title}>Quick Capture</Text>
-              <Pressable
+              <CircleIconButton
+                icon="close"
+                size={32}
+                iconColor="#475569"
+                backgroundColor="#F1F5F9"
+                borderColor="#F1F5F9"
                 onPress={onClose}
-                style={({ pressed }) => [styles.closeBtn, pressed && styles.pressed]}
-                accessibilityRole="button"
-                accessibilityLabel="Close quick capture">
-                <Ionicons name="close" size={18} color="#475569" />
-              </Pressable>
+                accessibilityLabel="Close quick capture"
+              />
             </View>
 
             {/* Type Selector */}
@@ -192,48 +226,49 @@ export function QuickCaptureModal({
               <View style={styles.twoColRow}>
                 <View style={styles.colHalf}>
                   <Text style={styles.fieldLabel}>Collection</Text>
-                  <Pressable
-                    onPress={() =>
-                      setCollectionName((c) =>
-                        c === 'UI/UX Patterns' ? 'Website Inspiration' : 'UI/UX Patterns'
-                      )
-                    }
-                    style={[styles.selectPill, styles.collectionSelect]}>
-                    <View style={styles.selectInner}>
+                  <View style={[styles.selectPill, styles.collectionSelect]}>
+                    <Pressable
+                      onPress={() => {
+                        if (collections.length === 0) return;
+                        const idx = collections.findIndex((c) => c.id === activeCollection?.id);
+                        const next = collections[(idx + 1) % collections.length];
+                        if (next) setSelectedCollectionId(next.id);
+                      }}
+                      style={styles.selectInner}>
                       <Text style={styles.selectText} numberOfLines={1}>
-                        {collectionName}
+                        {activeCollection?.title ?? 'None'}
                       </Text>
                       <Ionicons name="chevron-down" size={15} color="#065F46" />
-                    </View>
-                  </Pressable>
+                    </Pressable>
+                  </View>
                 </View>
 
                 <View style={styles.colHalf}>
                   <Text style={styles.fieldLabel}>Project (optional)</Text>
-                  <Pressable
-                    onPress={() => {
-                      const names = ['', ...projects.map((p) => p.name)];
-                      const nextIdx = (names.indexOf(projectName) + 1) % names.length;
-                      setProjectName(names[nextIdx] ?? '');
-                    }}
-                    style={[styles.selectPill, styles.projectSelect]}>
-                    <View style={styles.selectInner}>
+                  <View style={[styles.selectPill, styles.projectSelect]}>
+                    <Pressable
+                      onPress={() => {
+                        const names = ['', ...projects.map((p) => p.name)];
+                        const nextIdx = (names.indexOf(projectName) + 1) % names.length;
+                        setProjectName(names[nextIdx] ?? '');
+                      }}
+                      style={styles.selectInner}>
                       <Text style={styles.selectText} numberOfLines={1}>
                         {projectName || 'None'}
                       </Text>
                       <Ionicons name="chevron-down" size={15} color="#92400E" />
-                    </View>
-                  </Pressable>
+                    </Pressable>
+                  </View>
                 </View>
               </View>
 
-              <Pressable
-                onPress={handleSave}
-                style={({ pressed }) => [styles.saveBtn, pressed && styles.pressed]}>
-                <Text style={styles.saveBtnText}>
-                  Save {selectedType.toLowerCase()}
-                </Text>
-              </Pressable>
+              <View style={styles.saveBtn}>
+                <Pressable onPress={handleSave} style={styles.saveBtnFill}>
+                  <Text style={styles.saveBtnText}>
+                    Save {selectedType.toLowerCase()}
+                  </Text>
+                </Pressable>
+              </View>
             </ScrollView>
           </View>
         </KeyboardAvoidingView>
@@ -285,14 +320,6 @@ const styles = StyleSheet.create({
     fontSize: 24,
     fontFamily: DISPLAY_FONT,
     color: '#111827',
-  },
-  closeBtn: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: '#F1F5F9',
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   typesRow: {
     flexDirection: 'row',
@@ -411,6 +438,11 @@ const styles = StyleSheet.create({
     backgroundColor: '#BAE6FD',
     borderWidth: 1,
     borderColor: '#7DD3FC',
+    overflow: 'hidden',
+  },
+  saveBtnFill: {
+    flex: 1,
+    width: '100%',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -418,8 +450,5 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontFamily: UI_FONT_SEMIBOLD,
     color: '#0C4A6E',
-  },
-  pressed: {
-    opacity: 0.8,
   },
 });

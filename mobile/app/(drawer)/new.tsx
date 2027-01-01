@@ -5,6 +5,7 @@ import React, { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { CircleIconButton } from '@/components/CircleIconButton';
 import { DotGridBackground } from '@/components/DotGridBackground';
 import { CaptureType, QuickCaptureModal } from '@/components/QuickCaptureModal';
 import { DISPLAY_FONT } from '@/constants/fonts';
@@ -126,23 +127,20 @@ export default function NewWorkspaceScreen() {
           {/* Header */}
           <View style={styles.headerRow}>
             <View style={styles.headerLeft}>
-              <Pressable
+              <CircleIconButton
+                icon="arrow-back"
                 onPress={handleBack}
-                style={({ pressed }) => [styles.circleBtn, pressed && styles.pressed]}
-                accessibilityRole="button"
-                accessibilityLabel="Go back">
-                <Ionicons name="arrow-back" size={18} color="#1E293B" />
-              </Pressable>
+                accessibilityLabel="Go back"
+              />
               <Text style={styles.title}>New</Text>
             </View>
 
-            <Pressable
+            <CircleIconButton
+              icon="settings-outline"
+              iconColor="#475569"
               onPress={() => router.push('/settings' as Href)}
-              style={({ pressed }) => [styles.circleBtn, pressed && styles.pressed]}
-              accessibilityRole="button"
-              accessibilityLabel="Settings">
-              <Ionicons name="settings-outline" size={18} color="#475569" />
-            </Pressable>
+              accessibilityLabel="Settings"
+            />
           </View>
 
           {/* Subtitle */}
@@ -168,9 +166,7 @@ export default function NewWorkspaceScreen() {
                   </View>
                 )}
 
-                <Pressable
-                  onPress={() => handleSelect(item)}
-                  style={({ pressed }) => [styles.templateInner, pressed && styles.pressed]}>
+                <Pressable onPress={() => handleSelect(item)} style={styles.templateInner}>
                   <View style={styles.templateLeft}>
                     <View style={[styles.iconBadge, { backgroundColor: item.iconBg }]}>
                       <Ionicons name={item.icon} size={18} color={item.iconColor} />
@@ -208,17 +204,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   headerLeft: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  circleBtn: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  title: { fontSize: 32, fontFamily: DISPLAY_FONT, color: '#111827' },
+  title: { fontSize: 30, fontFamily: DISPLAY_FONT, color: '#111827' },
   subtitleRow: { flexDirection: 'row', alignItems: 'center' },
   subtitleText: { fontSize: 15, color: '#475569' },
   scratchPill: {
@@ -279,5 +265,4 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
   },
   newBadgeText: { fontSize: 9, fontWeight: '800', color: '#FFFFFF', letterSpacing: 0.5 },
-  pressed: { opacity: 0.8 },
 });

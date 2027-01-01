@@ -16,6 +16,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { CircleIconButton } from '@/components/CircleIconButton';
 import { DISPLAY_FONT, UI_FONT, UI_FONT_SEMIBOLD } from '@/constants/fonts';
 import { Project, ProjectStatus, ProjectTheme } from '@/store/projectsStore';
 
@@ -145,9 +146,15 @@ export function ProjectFormModal({
               <Text style={styles.title}>
                 {initialProject ? 'Edit Project' : 'New Project'}
               </Text>
-              <Pressable onPress={onClose} style={styles.closeBtn}>
-                <Ionicons name="close" size={18} color="#475569" />
-              </Pressable>
+              <CircleIconButton
+                icon="close"
+                size={32}
+                iconColor="#475569"
+                backgroundColor="#F1F5F9"
+                borderColor="#F1F5F9"
+                onPress={onClose}
+                accessibilityLabel="Close project form"
+              />
             </View>
 
             <ScrollView
@@ -265,21 +272,23 @@ export function ProjectFormModal({
                 </View>
               </View>
 
-              <Pressable
-                onPress={handleSave}
-                style={({ pressed }) => [styles.saveBtn, pressed && styles.saveBtnPressed]}
-                accessibilityRole="button">
-                <View style={styles.saveBtnInner}>
-                  <Ionicons
-                    name={initialProject ? 'checkmark-circle-outline' : 'add-circle-outline'}
-                    size={19}
-                    color="#0C4A6E"
-                  />
-                  <Text style={styles.saveBtnText}>
-                    {initialProject ? 'Save Changes' : 'Create Project'}
-                  </Text>
-                </View>
-              </Pressable>
+              <View style={styles.saveBtn}>
+                <Pressable
+                  onPress={handleSave}
+                  style={styles.saveBtnFill}
+                  accessibilityRole="button">
+                  <View style={styles.saveBtnInner}>
+                    <Ionicons
+                      name={initialProject ? 'checkmark-circle-outline' : 'add-circle-outline'}
+                      size={19}
+                      color="#0C4A6E"
+                    />
+                    <Text style={styles.saveBtnText}>
+                      {initialProject ? 'Save Changes' : 'Create Project'}
+                    </Text>
+                  </View>
+                </Pressable>
+              </View>
             </ScrollView>
           </View>
         </KeyboardAvoidingView>
@@ -319,14 +328,6 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   title: { fontSize: 24, fontFamily: DISPLAY_FONT, color: '#111827' },
-  closeBtn: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: '#F1F5F9',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   formStack: { gap: 12, paddingBottom: 8 },
   fieldGroup: { gap: 6 },
   fieldLabel: { fontSize: 12, fontFamily: UI_FONT_SEMIBOLD, color: '#475569' },
@@ -405,18 +406,18 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: '#7CC8F2',
     borderBottomWidth: 3,
-    alignItems: 'center',
-    justifyContent: 'center',
+    overflow: 'hidden',
     shadowColor: '#0F172A',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.08,
     shadowRadius: 4,
     elevation: 2,
   },
-  saveBtnPressed: {
-    backgroundColor: '#A1D8F7',
-    borderBottomWidth: 1.5,
-    transform: [{ translateY: 1 }],
+  saveBtnFill: {
+    flex: 1,
+    width: '100%',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   saveBtnInner: {
     flexDirection: 'row',

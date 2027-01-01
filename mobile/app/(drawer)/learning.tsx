@@ -17,6 +17,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { CircleIconButton } from '@/components/CircleIconButton';
 import { DotGridBackground } from '@/components/DotGridBackground';
 import {
   DISPLAY_FONT,
@@ -238,29 +239,27 @@ export default function LearningScreen() {
             {/* Header */}
             <View style={styles.headerRow}>
               <View style={styles.headerLeft}>
-                <Pressable
+                <CircleIconButton
+                  icon="arrow-back"
                   onPress={handleBack}
-                  style={({ pressed }) => [styles.backBtn, pressed && styles.pressed]}
-                  accessibilityRole="button"
-                  accessibilityLabel="Go back">
-                  <Ionicons name="arrow-back" size={18} color="#1E293B" />
-                </Pressable>
+                  accessibilityLabel="Go back"
+                />
                 <View>
                   <Text style={styles.title}>Learning</Text>
                   <Text style={styles.subtitle}>2027 Personal Tracker</Text>
                 </View>
               </View>
 
-              <Pressable
-                onPress={() => setScaleOpen(true)}
-                style={({ pressed }) => [styles.scaleBtn, pressed && styles.pressed]}
-                accessibilityRole="button"
-                accessibilityLabel="Open 2027 Scale">
-                <View style={styles.scaleBtnInner}>
+              <View style={styles.scaleBtn}>
+                <Pressable
+                  onPress={() => setScaleOpen(true)}
+                  style={styles.scaleBtnInner}
+                  accessibilityRole="button"
+                  accessibilityLabel="Open 2027 Scale">
                   <Ionicons name="calendar-outline" size={15} color="#5B21B6" />
                   <Text style={styles.scaleBtnText}>2027 Scale</Text>
-                </View>
-              </Pressable>
+                </Pressable>
+              </View>
             </View>
 
             {/* 2027 Calendar Month Strip */}
@@ -827,16 +826,6 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   headerLeft: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  backBtn: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   title: { fontSize: 30, fontFamily: DISPLAY_FONT, color: '#111827' },
   subtitle: { fontSize: 13, fontFamily: UI_FONT, color: '#64748B' },
   scaleBtn: {
@@ -844,12 +833,17 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#CFC0FA',
     borderRadius: 999,
-    paddingHorizontal: 12,
     height: 36,
+    overflow: 'hidden',
+  },
+  scaleBtnInner: {
+    flex: 1,
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    paddingHorizontal: 12,
+    gap: 5,
   },
-  scaleBtnInner: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   scaleBtnText: { fontSize: 12.5, fontFamily: UI_FONT_SEMIBOLD, color: '#5B21B6' },
   calendarBar: {
     flexDirection: 'row',
@@ -1078,7 +1072,6 @@ const styles = StyleSheet.create({
   },
   resourceLink: { flexDirection: 'row', alignItems: 'center', gap: 4, flex: 1 },
   resourceText: { fontSize: 12, fontFamily: UI_FONT_SEMIBOLD, color: '#0284C7' },
-  pressed: { opacity: 0.78 },
   scaleBackdrop: {
     flex: 1,
     backgroundColor: 'rgba(15, 23, 42, 0.25)',

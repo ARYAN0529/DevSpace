@@ -190,34 +190,36 @@ export default function CollectionsScreen() {
         ]}>
         <View style={styles.pageStack}>
           {/* Header */}
-          <View style={styles.headerRow}>
-            <View style={styles.headerTitleCol}>
-              <Text style={styles.title}>Your Collections</Text>
-              <Text style={styles.subtitle}>
-                {collections.length} {collections.length === 1 ? 'collection' : 'collections'}
+          <View style={styles.headerBlock}>
+            <View style={styles.headerRow}>
+              <Text style={styles.title} numberOfLines={1}>
+                Your Collections
               </Text>
-            </View>
 
-            <View style={styles.headerActions}>
-              <View style={styles.searchBtn}>
-                <Pressable
-                  onPress={() => {
-                    configureSmoothLayout();
-                    setSearchOpen((v) => !v);
-                  }}
-                  style={styles.centerFill}
-                  accessibilityRole="button"
-                  accessibilityLabel="Search collections">
-                  <Ionicons name="search-outline" size={18} color="#1E293B" />
-                </Pressable>
-              </View>
-              <View style={styles.newBtn}>
-                <Pressable onPress={openCreateModal} style={styles.newBtnInner}>
-                  <Ionicons name="add" size={17} color="#0F172A" />
-                  <Text style={styles.newBtnText}>New</Text>
-                </Pressable>
+              <View style={styles.headerActions}>
+                <View style={styles.searchBtn}>
+                  <Pressable
+                    onPress={() => {
+                      configureSmoothLayout();
+                      setSearchOpen((v) => !v);
+                    }}
+                    style={styles.centerFill}
+                    accessibilityRole="button"
+                    accessibilityLabel="Search collections">
+                    <Ionicons name="search-outline" size={18} color="#1E293B" />
+                  </Pressable>
+                </View>
+                <View style={styles.newBtn}>
+                  <Pressable onPress={openCreateModal} style={styles.newBtnInner}>
+                    <Ionicons name="add" size={17} color="#0F172A" />
+                    <Text style={styles.newBtnText}>New</Text>
+                  </Pressable>
+                </View>
               </View>
             </View>
+            <Text style={styles.subtitle}>
+              {collections.length} {collections.length === 1 ? 'collection' : 'collections'}
+            </Text>
           </View>
 
           {searchOpen && (
@@ -608,15 +610,15 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: '#FAF9F6' },
   scrollContent: { paddingHorizontal: 20 },
   pageStack: { gap: 16 },
+  headerBlock: { gap: 2 },
   headerRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 10,
   },
-  headerTitleCol: { flex: 1 },
-  title: { fontSize: 29, fontFamily: DISPLAY_FONT, color: '#111827' },
-  subtitle: { marginTop: 2, fontSize: 13, fontFamily: UI_FONT, color: '#64748B' },
+  title: { fontSize: 30, fontFamily: DISPLAY_FONT, color: '#111827', flexShrink: 1 },
+  subtitle: { fontSize: 13, fontFamily: UI_FONT, color: '#64748B' },
   headerActions: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   centerFill: {
     flex: 1,
@@ -802,7 +804,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   addCardText: { fontSize: 14, fontWeight: '500', color: '#334155' },
-  pressed: { opacity: 0.75 },
   modalBackdrop: {
     flex: 1,
     backgroundColor: 'rgba(15, 23, 42, 0.25)',
